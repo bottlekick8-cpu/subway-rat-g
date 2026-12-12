@@ -2440,7 +2440,7 @@ function deathTip(){
  const lesson='패링으로 아이템을 획득하세요!';
  const tips=['케이크는 진짜에요 ! 믿어야G!','찍..찍찍G !','빌런을 패링하면 반반이G! 전용템 아니면 꽝!','발이 닿기 직전에 피할수록 심박이 더 오르G!','심박 MAX! 레이저는 내가 달리는 줄로 나가G!','패링을 헛치면 잠깐 발이 묶이G!','캐리어는 세 번 맞으면 박살나G!','황금대왕의 지팡이도 패링할 수 있G!'];
  if(lastHit?.type==='stretch')tips.push(...Array(6).fill('앉은 승객이 발을 당기면 곧 뻗는 거G!'));
- if(lastHit?.type==='board')tips.push(...Array(6).fill('역에선 옆문도 보G! 승객이 가로로 지나가요.'));
+ if(lastHit?.type==='board')tips.push(...Array(6).fill('역에선 옆문도 조심해야G! 승객이 가로로 지나가요.'));
  if(flightLeft)tips.push(...Array(7).fill('요정G도 서 있는 승객의 몸통은 피해야G!'));
  const tutorial=Math.random()<(everUsed?.085:.75);
  previousTip=tutorial?lesson:choose(tips.filter(s=>s!==previousTip));
