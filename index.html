@@ -84,7 +84,9 @@ body.story #cinema,body.story #whiteout{display:block;position:absolute;inset:0;
 #pulse{position:absolute;inset:7% 0;background:radial-gradient(ellipse,transparent 30%,#e11f0df0)}
 #whiteout{background:#ffebc7}
 #skip{position:absolute;top:calc(env(safe-area-inset-top) + 2vh);right:var(--pad);color:#f1e4ca;pointer-events:auto;gap:.6em;font:700 clamp(13px,1.8vh,18px) Han,"Malgun Gothic",sans-serif;padding:5px 12px;background:#0c1717c9;border-radius:4px}
-#skip:hover{color:#ffb439}
+#skip{display:none;min-height:44px;z-index:5;border:1px solid #ffe2a957;border-radius:10px;right:max(var(--pad),env(safe-area-inset-right));touch-action:manipulation}
+body.story #skip,body.power.canSkip #skip{display:flex}
+#skip:hover,#skip:active{color:#ffb439}
 #skip svg{width:14px;fill:currentColor}
 #caption{position:absolute;width:100%;left:0;bottom:13%;text-align:center;font-size:min(5.55vw,5.25vh);color:#fff2cd;letter-spacing:.015em;paint-order:stroke fill;-webkit-text-stroke:.14em #151310;text-shadow:0 .09em 0 #121410}
 #caption.yell{color:#ffbd42;transform:rotate(-4deg) skewX(-8deg);font-size:min(10vw,9vh);bottom:12%;text-shadow:0 .09em #a22b15,0 .15em #140e0b;animation:shout .24s ease-out}
@@ -441,7 +443,7 @@ M719 172L769 171Q753 224 796 247L776 291Q752 278 739 242Q728 266 708 276L701 237
 </div>
 </div>
 <div id="cinema"><div id="pulse"></div><div id="caption" aria-live="polite"></div>
-<button id="skip">건너뛰기 <svg viewBox="0 0 20 18"><path d="M0 0L13 9 0 18ZM15 0H19V18H15Z"/></svg></button></div><div id="whiteout"></div>
+</div><button id="skip">건너뛰기 <svg viewBox="0 0 20 18"><path d="M0 0L13 9 0 18ZM15 0H19V18H15Z"/></svg></button><div id="whiteout"></div>
 <div id="vitals" aria-label="심장박동">
 <span id="spare" hidden>♥ +1</span>
 <svg id="heartIcon" viewBox="0 0 50 46"><path fill="#ff382c" stroke="#370b08" stroke-width="3" d="M25 43L7 26C-8 10 12-7 25 8C39-7 58 10 43 26Z"/><path fill="#ff9980" d="M8 14Q11 6 18 8L19 11Q13 10 11 16Z"/><path stroke="#fff3bf" stroke-width="3" stroke-linejoin="round" fill="none" d="M1 22H14L19 15L24 30L30 11L33 22H49"/></svg>
@@ -1763,6 +1765,7 @@ let firstTap=null,stepLock=0;
 const held=new Map(),fliers=[],hotScene=group();
 function cleanInput(){held.clear();firstTap=null}
 function resetFight(){
+ filmKey=null;filmRate=1;
  if(chefMode)putDownChef();
  if(heartFilm)closeHeart();
  heartReady=false;reviveTime=0;$('spare').hidden=true;
@@ -2175,13 +2178,14 @@ function smokeFilm(dt){
  backdrop.scale.set(Math.max(2,ratio)*bh,Math.max(1,ratio*.5)*bh,1);
  $('ultTitle').textContent=t<.95?'':t<1.28?tr('칙…'):t<2.05?tr('치이익!'):tr('후우…');
  $('ultTitle').style.fontSize='min(8vw,9vh)';$('ultTitle').style.marginBottom='0';
- if(t>2.63){
+ if(t>2.63)finishSmoke()
+}
+function finishSmoke(){
  powerClock=0;smoking=cig.visible=backdrop.visible=stage.visible=false;
  smokeLeft=SMOKE_TIME;nextCough=0;writeLabel('smokeStatus',tr('콜록콜록!')+'   '+fmt('{0}초','7.0'));document.body.classList.remove('power');
  scene.background.set(0x07383e);crowd.visible=true;for(let c of cars)c.g.visible=true;
  cleanInput();tick++;cam.position.set(x,.17,.045);cam.rotation.set(.014,0,0);cam.fov=79;
  stillRiders()
- }
 }
 
 const restingArm=new T.Vector3(0,-1,0),bentArm=new T.Vector3(-.63,.761,-.15).normalize(),reachArm=new T.Vector3(-.11,-.372,.925).normalize();
@@ -2491,14 +2495,15 @@ function fairyFilm(dt){
  }
  $('ultTitle').textContent=t<1.62?'':tr('요정G~');
  $('ultTitle').style.fontSize='min(14vw,11vh)';$('ultTitle').style.marginBottom=(6*sin(t*8))+'px';
- if(t>=3.54){
+ if(t>=3.54)finishWand()
+}
+function finishWand(){
  fairyCycle++;resetFairy();powerClock=0;flightLeft=FLIGHT_TIME;
  document.body.classList.remove('power');document.body.classList.add('flying');
  stage.visible=false;mouse.visible=crowd.visible=true;for(let c of cars)c.g.visible=true;
  scene.background.set(0x07383e);cleanInput();nextBeat=ac?ac.currentTime+.03:0;
  cam.position.set(x,.17,.045);cam.rotation.set(.014,0,0);cam.fov=76;
  flyTick(0);feedback(tr('발은 통과!  몸통 조심!'),'#ffe3ff',1.12)
- }
 }
 let fairyCycle=0;
 function flyTick(dt){
@@ -2865,13 +2870,14 @@ function closeHeart(){
  for(let c of cars)c.g.visible=true;
  cam.position.set(x,.17,.045);cam.rotation.set(.014,0,0);cam.fov=76;cleanInput()
 }
+function finishHeart(){
+ closeHeart();heartReady=true;$('spare').hidden=false;safeLeft=.36;
+ nextBeat=ac?ac.currentTime+.02:0;feedback(tr('부활 1회 충전G!'),'#ffdfb5',1.12)
+}
 function heartCut(dt){
  powerClock+=dt;
  let t=powerClock;
- if(t>=4.18){
- closeHeart();heartReady=true;$('spare').hidden=false;safeLeft=.36;
- nextBeat=ac?ac.currentTime+.02:0;feedback(tr('부활 1회 충전G!'),'#ffdfb5',1.12);return
- }
+ if(t>=4.18)return finishHeart();
  let reach=ease((t-.81)/.52),pull=ease((t-1.38)/.2),rip=ease((t-2.16)/.19),grow=ease((t-2.46)/.27);
  let pulse=.5+.5*cos(16*t),kick=sin(PI*pull)+sin(PI*rip),hero=ease((t-2.2)/1.9);
  if(t>=[.12,.76,1.39,2.17][beatIndex]){
@@ -3175,6 +3181,7 @@ const filmViews=new Map();
 let filmKey=null,filmRate=1;
 function beginPower(kind='max'){
  filmKey=kind&&'g.mouse.film.'+kind;
+ document.body.classList.toggle('canSkip',!!filmKey);
  let seen=filmViews.get(filmKey)||0;
  if(filmKey)try{
  const saved=Number(localStorage.getItem(filmKey));
@@ -3274,14 +3281,26 @@ function advanceFilm(dt){
  squeak(n);hiss(n,.15,.28,1640);tone(n,'sawtooth',294,.127,.56,661,1170);tone(n,'sine',198,.74,.42,45)
  }
  }
- if(t>=2.64){
+ if(t>=2.64)finishBeam()
+}
+function finishBeam(){
  cam.position.set(x,.49,.045);cam.rotation.set(-.082,0,0);cam.fov=clamp(81+(speed-4)*1.8+Math.max(0,1.24-ratio)*43,72,115);
  powerClock=0;vitality=100;beamLeft=MAX_TIME;beamAudio=0;
  document.body.classList.remove('power');
  scene.background.set(0x07383e);stage.visible=heatEyes.visible=heartModel.visible=hotScene.visible=false;
  crowd.visible=true;for(let c of cars)c.g.visible=true;
  cleanInput();noticeTime=0;feedback(tr('찌이이이이이익!!!'),'#ff8c56',.84);
- }
+}
+function skipFilm(){
+ if(state==='story')return start();
+ if(state!=='play'||!powerClock||!filmKey)return;
+ if(chefMode===1){powerClock=CHEF_INTRO;chefIntro(0)}
+ else if(heartFilm)finishHeart();
+ else if(relicFilm>=0)finishRelic(relicFilm);
+ else if(fairyFilmOn)finishWand();
+ else if(smoking)finishSmoke();
+ else finishBeam();
+ filmKey=null;filmRate=1
 }
 function combatOverlay(){
  if(state!=='play')return;
@@ -3383,13 +3402,14 @@ function fullscreen(){
  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{$('full').hidden=true;$('full').style.display='none'})
 }
 if(!document.fullscreenEnabled)$('full').style.display='none';
-$('start').onclick=opening;$('skip').onclick=start;$('retry').onclick=start;$('home').onclick=menu;
+$('start').onclick=opening;$('skip').onclick=skipFilm;$('retry').onclick=start;$('home').onclick=menu;
 $('audio').onclick=()=>{toggleAudio();$('audio').blur()};$('full').onclick=()=>{fullscreen();$('full').blur()};
 window.addEventListener('keydown',e=>{
  if(e.target.tagName==='SELECT')return;
  if(ranking.active()||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
  if(['ArrowLeft','ArrowRight','Space'].includes(e.code)&&e.target.tagName!=='BUTTON')e.preventDefault();
  if(e.repeat)return;
+ if(e.code==='Space'&&powerClock&&e.target.tagName!=='BUTTON'){skipFilm();return}
  switch(e.code){
  case 'ArrowLeft':case 'KeyA':tap(e.code,-1);break;
  case 'ArrowRight':case 'KeyD':tap(e.code,1);break;
