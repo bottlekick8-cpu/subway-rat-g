@@ -2131,7 +2131,7 @@ function activateItem(item){
  if(item==='heart'){if(!heartReady&&!heartFilm)beginHeart();return}
  if(typeof item==='number'){beginRelic(item);return}
  if(item==='wand'){beginFairy();return}
- beginPower(true);hotScene.visible=false;backdrop.visible=cig.visible=true;
+ beginPower('smoke');hotScene.visible=false;backdrop.visible=cig.visible=true;
  document.body.classList.add('smoke');grooveTick=0;grooveTime=ac?ac.currentTime+.015:0;
  toast=impact=noticeTime=0;music()
 }
@@ -2422,7 +2422,7 @@ function resetFairy(){
  mouseShadow.visible=hat.visible=true;document.body.classList.remove('enchant')
 }
 function beginFairy(){
- beginPower(false,true);
+ beginPower('wand');
  fairyFilmOn=fairySkyPlane.visible=fairyScene.visible=gown.visible=tiara.visible=true;
  mouseShadow.visible=hat.visible=hotScene.visible=mouse.visible=false;
  document.body.classList.add('enchant');twinkleIndex=0;
@@ -2438,8 +2438,8 @@ function fairyFilm(dt){
  powerClock+=dt;
  const t=powerClock,pull=ease((t-.85)/.79),sweep=ease((t-1.62)/.42)-ease((t-2.09)/.49)+.77*ease((t-2.61)/.48);
  const narrow=clamp((1.34-ratio)/.93);
- if(ac)while(twinkleIndex<bells.length&&bells[twinkleIndex][0]<t+.07){
- let [at,pitch]=bells[twinkleIndex++];fairyBell(ac.currentTime+Math.max(0,at-t),pitch,pitch>95?.095:.225)
+ if(ac)while(twinkleIndex<bells.length&&bells[twinkleIndex][0]<t+.07*filmRate){
+ let [at,pitch]=bells[twinkleIndex++];fairyBell(ac.currentTime+Math.max(0,at-t)/filmRate,pitch,(pitch>95?.095:.225)/Math.sqrt(filmRate))
  }
  mouse.visible=t>.85;
  mouse.position.set(.052,.037+.016*sin(t*5),-2.75);mouse.rotation.y=-.18;mouse.scale.setScalar(1);
@@ -2620,17 +2620,17 @@ function clearRelic(){
 }
 function beginRelic(i){
  $('ultTitle').style.fontSize='';$('ultTitle').style.marginBottom='';
- beginPower(false,true);relicFilm=i;hotScene.visible=false;burstPlane.visible=true;burstPlane.material=skies[i];
+ beginPower(i===4?null:'relic'+i);relicFilm=i;hotScene.visible=false;burstPlane.visible=true;burstPlane.material=skies[i];
  hat.visible=mouseShadow.visible=false;headset.visible=i===0;herb.visible=i===1;
  specs.visible=bag.visible=i===2||i===4;crown.visible=i===3;
  document.body.classList.add('relic');noticeTime=toast=impact=lockTime=stepLock=0;
  for(let e of events)delete e.evade;
  if(ac){
  let t=ac.currentTime;
- if(i===2)tone(t,'sawtooth',48,.33,1.45,378,635);
- if(i===3)tone(t,'sine',126,.61,2.3,49);
+ if(i===2)tone(t,'sawtooth',48,.33,1.45/filmRate,378,635);
+ if(i===3)tone(t,'sine',126,.61,2.3/filmRate,49);
  for(let [k,n] of [[60,63,70,75],[40,35,32,28],[45,57,64,69],[50,57,62,69],[71,53]][i].entries()){
- tone(t+k*(i===4?.13:.228),i===1?'sawtooth':'triangle',hz(n),.42,.59,hz(n)*.96,1200)
+ tone(t+k*(i===4?.13:.228)/filmRate,i===1?'sawtooth':'triangle',hz(n),.42,.59/filmRate,hz(n)*.96,1200)
  }
  }
 }
@@ -2854,7 +2854,7 @@ for(let base of [solid,fur]){
 }
 function swapSkin(){mouse.traverse(o=>{if(stageSkin.has(o.material))o.material=stageSkin.get(o.material)})}
 function beginHeart(){
- beginPower(false,true);heartFilm=theatre.visible=true;hotScene.visible=false;
+ beginPower('heart');heartFilm=theatre.visible=true;hotScene.visible=false;
  document.body.classList.add('hybrid');scene.background.set(0);swapSkin();
  mouse.position.set(0,0,-2.75);mouse.scale.setScalar(1);
  toast=impact=noticeTime=0;
@@ -2985,7 +2985,7 @@ function cafeBeat(t){
  }
 }
 function beginChef(){
- beginPower(false,true);chefMode=1;chefHits=chefTime=tumble=0;pullTime=-2;songBeat=-1;
+ beginPower('chef');chefMode=1;chefHits=chefTime=tumble=0;pullTime=-2;songBeat=-1;
  document.body.classList.add('cooking');hotScene.visible=hat.visible=mouseShadow.visible=false;
  burstPlane.visible=toque.visible=true;burstPlane.material=skies[3];
  driver.root.position.set(0,0,-2.75);driver.root.rotation.set(0,0,0,'YXZ');
@@ -3018,8 +3018,9 @@ function chefIntro(dt){
  const prevTime=powerClock;
  powerClock+=dt;
  let t=powerClock,u=clamp((t-1.6)/.91),leap=ease(u),arc=sin(PI*u),turn=ease((t-2.66)/(CHEF_INTRO-2.76)),narrow=clamp(1-ratio);
- cafeBeat(t);driver.root.visible=t>=1.6;
- if(ac&&dt<.1){
+ // Keep the waltz on its normal beat, ending the intro at the same downbeat.
+ cafeBeat(Math.max(0,CHEF_INTRO+(t-CHEF_INTRO)/filmRate));driver.root.visible=t>=1.6;
+ if(ac&&dt<.1*filmRate){
  if(prevTime<.66&&t>=.66)hiss(ac.currentTime,.107,.33,2650);
  if(prevTime<1.17&&t>=1.17)tone(ac.currentTime,'triangle',420,.28,.084,145)
  }
@@ -3041,7 +3042,7 @@ function chefIntro(dt){
  writeLabel('ultTitle',t<1.6?tr('옛 기억이 나는군'):t<3.2?tr('내 능력을 보여주도록하G !!!'):tr('왼쪽부터 박자에 맞춰 번갈아!'));
  $('ultTitle').style.fontSize=t>=1.6&&t<3.2?'min(6.8vw,8vh)':'min(5.5vw,6vh)';$('ultTitle').style.marginBottom='0';
  if(t>=CHEF_INTRO){
- chefMode=2;chefTime=t-CHEF_INTRO;powerClock=0;burstPlane.visible=false;
+ chefMode=2;chefTime=(t-CHEF_INTRO)/filmRate;powerClock=0;burstPlane.visible=false;
  scene.background.set(0x07383e);
  document.body.classList.remove('power');cleanInput();lane=0;x=bank=0;
  for(let c of cars)c.g.visible=true;
@@ -3170,11 +3171,21 @@ function chefOverlay(){
  fx.restore()
 }
 
-function beginPower(smoke=false,fairy=false){
+const filmViews=new Map();
+let filmKey=null,filmRate=1;
+function beginPower(kind='max'){
+ filmKey=kind&&'g.mouse.film.'+kind;
+ let seen=filmViews.get(filmKey)||0;
+ if(filmKey)try{
+ const saved=Number(localStorage.getItem(filmKey));
+ if(Number.isInteger(saved)&&saved>seen)seen=Math.min(3,saved)
+ }catch{}
+ filmViews.set(filmKey,seen);
+ filmRate=seen===0?1:seen<3?2:3;
  clearRelic();
  if(flightLeft)endFlight();
- smoking=smoke;
- powerClock=.001;beatIndex=0;cleanInput();if(!smoke&&!fairy)blasts++;
+ smoking=kind==='smoke';
+ powerClock=.001;beatIndex=0;cleanInput();if(kind==='max')blasts++;
  pickup.visible=false;
  document.body.classList.add('power');
  stage.visible=true;mouse.visible=true;titleFeet[0].root.visible=false;
@@ -3218,6 +3229,15 @@ function squeak(t){
 
 const pounding=[.01,.34,.61,.834,1.03,1.19,1.34,1.48,1.62,1.76];
 function powerFilm(dt){
+ advanceFilm(dt*filmRate);
+ if(!powerClock&&filmKey){
+ const seen=Math.min(3,filmViews.get(filmKey)+1);
+ filmViews.set(filmKey,seen);
+ try{localStorage.setItem(filmKey,String(seen))}catch{}
+ filmKey=null;filmRate=1
+ }
+}
+function advanceFilm(dt){
  if(chefMode===1){chefIntro(dt);return}
  if(heartFilm){heartCut(dt);return}
  if(relicFilm>=0){relicCut(dt);return}
