@@ -94,7 +94,9 @@ body.story #cinema,body.story #whiteout{display:block;position:absolute;inset:0;
 body.play #vitals{display:flex;flex-direction:column;align-items:center;gap:6px;top:50%;right:max(10px,2vw);transform:translateY(-50%);filter:drop-shadow(0 2px 4px #080609bc);font-size:clamp(16px,2.5vh,26px)}
 #heartIcon{width:2em;height:2em;transform-origin:center;filter:drop-shadow(0 0 6px #ff271a87)}
 #spare{position:absolute;bottom:100%;padding:.01em .32em;background:#650724;border:2px solid #ffae9a;border-radius:1em;font:bold .95em system-ui;white-space:nowrap;color:#fff3db}
-body.cooking :is(#touch,#cue,#notice,#feedback,#progress,#vitals,#score){display:none!important}
+body.cooking :is(#touch,#cue,#notice,#feedback,#progress,#vitals,#chase){display:none!important}
+body.play.cooking #bar #score{width:auto;font-size:clamp(15px,min(4.6vw,3vh),25px);gap:7px;padding:6px 9px}
+body.play.cooking #score #meters{padding-left:7px;font-size:.91em}
 body.play.cooking #bar{justify-content:flex-end}
 body.play.cooking #bar button{width:clamp(30px,5.2vh,46px)}
 body.power.cooking #ultTitle{bottom:8%;color:#fff9ca;text-shadow:0 .07em #ca4c20,0 .12em #271b0f;transform:rotate(-3deg);-webkit-text-stroke:.07em #422514;text-wrap:balance}
@@ -2036,7 +2038,7 @@ function renderBeam(){
  q.scale.setScalar(.153+.2*t+.017*sin(time*19+i));q.rotation.z=time*8+i;
  }
 }
-const DROP_CHANCE=.30,SMOKE_TIME=7;
+const DROP_CHANCE=.30,CHEF_CHANCE=.07,HEART_CHANCE=.03,SMOKE_TIME=7;
 let smoking=false,smokeLeft=0,nextCough=0,dropD=0;
 const pickup=group(),roll=group(pickup),cig=group(head),lighter=group(cig),ember=group(cig,0,0,.174);
 const paper=new Parts().rod(0xd48432,0,0,.018,.012,.046,PI/2)
@@ -2077,13 +2079,16 @@ function clearSmoke(){pendingDrop=null;
  pickup.visible=cig.visible=backdrop.visible=smoking=false;smokeLeft=0;
  document.body.classList.remove('smoke')
 }
-const items=['smoke','wand','chef'];
+const items=['smoke','wand'];
 let pendingDrop=null;
 function rollLoot(victim){
  const i=(victim?.king||victim)?.special;
  if(i!=null)return Math.random()<.5?i:null;
- if(Math.random()>=DROP_CHANCE)return null;
- if(!heartReady&&!heartFilm&&!(pickup.visible&&pickupKind==='heart')&&pendingDrop?.item!=='heart'&&!waitingItem.includes('heart')&&Math.random()<.1)return 'heart';
+ const roll=Math.random();
+ if(roll>=DROP_CHANCE)return null;
+ // Reserve a fixed slice per parry, even when a heart is already held or queued.
+ if(roll>=DROP_CHANCE-CHEF_CHANCE)return 'chef';
+ if(roll<HEART_CHANCE&&!heartReady&&!heartFilm&&!(pickup.visible&&pickupKind==='heart')&&pendingDrop?.item!=='heart'&&!waitingItem.includes('heart'))return 'heart';
  return choose(items)}
 function tryDrop(victim){
  const item=rollLoot(victim);
