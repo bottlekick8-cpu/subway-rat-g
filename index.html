@@ -2934,8 +2934,9 @@ poly(i%3?'#fff4bb':'#ff4269',a,0,b,-u*.008,b+u*.09,0,b,u*.008)
 fx.restore();fx.save();fx.fillStyle='#fff3d9';fx.globalAlpha=.75*clamp(1-Math.abs(t-2.22)/.11)+.38*clamp(1-Math.abs(t-1.46)/.08);
 fx.fillRect(0,0,w,h);fx.fillStyle='black';fx.globalAlpha=1-ease((t-.09)/.17);fx.fillRect(0,0,w,h);fx.restore()
 }
-function runSpeed(){return Math.min(7.05,4.05+.29*(car-1))}
-function chefRate(){return 1+.4*(runSpeed()-4.05)/3}
+const BASE_SPEED=4.05;
+function runSpeed(){return Math.min(7.05,BASE_SPEED+.29*(car-1))}
+function chefRate(){return 1+.4*(runSpeed()-BASE_SPEED)/3}
 const STEP_BEAT=60/150,STEP_TOL=STEP_BEAT*.32,CHEF_STEPS=20;
 const CHEF_INTRO=10*STEP_BEAT; // Two count-in beats put the first left step on a downbeat.
 let chefMode=0,chefTime=0,chefHits=0,pullTime=0,tumble=0,songBeat=-1,apology=null;
@@ -3187,7 +3188,8 @@ function beginPower(kind='max'){
 filmKey=kind;
 document.body.classList.toggle('canSkip',!!filmKey);
 const seen=filmViews.get(filmKey)||0;
-filmRate=seen===0?1:seen<3?2:3;
+const repeatBonus=seen===0?0:seen<3?1:2;
+filmRate=Math.min(3,runSpeed()/BASE_SPEED+repeatBonus);
 clearRelic();
 if(flightLeft)endFlight();
 smoking=kind==='smoke';
@@ -3233,8 +3235,8 @@ const call=ac.createBufferSource();call.buffer=squeakBuffer;call.connect(master)
 const pounding=[.01,.34,.61,.834,1.03,1.19,1.34,1.48,1.62,1.76];
 function powerFilm(dt){
 advanceFilm(dt*filmRate);
-if(!powerClock&&filmKey){
-filmViews.set(filmKey,Math.min(3,(filmViews.get(filmKey)||0)+1));
+if(!powerClock){
+if(filmKey)filmViews.set(filmKey,Math.min(3,(filmViews.get(filmKey)||0)+1));
 filmKey=null;filmRate=1
 }
 }
