@@ -2042,7 +2042,7 @@ function renderBeam(){
  q.scale.setScalar(.153+.2*t+.017*sin(time*19+i));q.rotation.z=time*8+i;
  }
 }
-const DROP_CHANCE=.30,CHEF_CHANCE=.07,HEART_CHANCE=.03,SMOKE_TIME=7;
+const DROP_CHANCE=.30,CHEF_CHANCE=.05,HEART_CHANCE=.03,SMOKE_TIME=7;
 let smoking=false,smokeLeft=0,nextCough=0,dropD=0;
 const pickup=group(),roll=group(pickup),cig=group(head),lighter=group(cig),ember=group(cig,0,0,.174);
 const paper=new Parts().rod(0xd48432,0,0,.018,.012,.046,PI/2)
@@ -2929,7 +2929,9 @@ function heartFX(){
  fx.fillRect(0,0,w,h);fx.fillStyle='black';fx.globalAlpha=1-ease((t-.09)/.17);fx.fillRect(0,0,w,h);fx.restore()
 }
 
-// The player drives a passenger one step at a time. One clock for music, cues and judgement.
+function runSpeed(){return Math.min(7.05,4.05+.29*(car-1))}
+// Advance the shared rhythm clock at 150–210 BPM. A new car changes its rate, never its phase.
+function chefRate(){return 1+.4*(runSpeed()-4.05)/3}
 const STEP_BEAT=60/150,STEP_TOL=STEP_BEAT*.32,CHEF_STEPS=20;
 const CHEF_INTRO=10*STEP_BEAT; // Two count-in beats put the first left step on a downbeat.
 let chefMode=0,chefTime=0,chefHits=0,pullTime=0,tumble=0,songBeat=-1,apology=null;
@@ -2976,19 +2978,19 @@ const cafe=[
  [45,57,61,67,69,73,76,79,82,81],[50,57,62,65,77,74,69,65,64,67]
 ];
 function cafeBeat(t){
- const j=Math.floor(t/STEP_BEAT);
+ const j=Math.floor(t/STEP_BEAT)+3*cafe.length;
  if(j<=songBeat)return;
  songBeat=j;
  if(!ac||muted)return;
- const n=ac.currentTime+.012,k=j%3,b=cafe[Math.floor(j/3)%cafe.length];
- if(!k){tone(n,'triangle',hz(b[0]),.55,STEP_BEAT*.76);tone(n,'sine',hz(b[0]-12),.23,STEP_BEAT*.8)}
- else for(let i=1;i<4;i++)tone(n,'triangle',hz(b[i]),.158,STEP_BEAT*.386);
+ const n=ac.currentTime+.012,k=j%3,b=cafe[Math.floor(j/3)%cafe.length],beatSec=STEP_BEAT/chefRate();
+ if(!k){tone(n,'triangle',hz(b[0]),.55,beatSec*.76);tone(n,'sine',hz(b[0]-12),.23,beatSec*.8)}
+ else for(let i=1;i<4;i++)tone(n,'triangle',hz(b[i]),.158,beatSec*.386);
  hiss(n,.064,.047,k?4800:1900);
  for(let i=0;i<2;i++){
- let f=hz(b[4+k*2+i]),a=n+i*STEP_BEAT/2;
- tone(a,'sawtooth',f,.087,STEP_BEAT*.504,f*1.003,1760);
- tone(a,'square',f*.993,.056,STEP_BEAT*.464,f,1390);
- tone(a,'triangle',f,.16,STEP_BEAT*.488)
+ let f=hz(b[4+k*2+i]),a=n+i*beatSec/2;
+ tone(a,'sawtooth',f,.087,beatSec*.504,f*1.003,1760);
+ tone(a,'square',f*.993,.056,beatSec*.464,f,1390);
+ tone(a,'triangle',f,.16,beatSec*.488)
  }
 }
 function beginChef(){
@@ -3025,8 +3027,8 @@ function chefIntro(dt){
  const prevTime=powerClock;
  powerClock+=dt;
  let t=powerClock,u=clamp((t-1.6)/.91),leap=ease(u),arc=sin(PI*u),turn=ease((t-2.66)/(CHEF_INTRO-2.76)),narrow=clamp(1-ratio);
- // Keep the waltz on its normal beat, ending the intro at the same downbeat.
- cafeBeat(Math.max(0,CHEF_INTRO+(t-CHEF_INTRO)/filmRate));driver.root.visible=t>=1.6;
+ const elapsed=(t-CHEF_INTRO)*chefRate()/filmRate;
+ cafeBeat(CHEF_INTRO+elapsed);driver.root.visible=t>=1.6;
  if(ac&&dt<.1*filmRate){
  if(prevTime<.66&&t>=.66)hiss(ac.currentTime,.107,.33,2650);
  if(prevTime<1.17&&t>=1.17)tone(ac.currentTime,'triangle',420,.28,.084,145)
@@ -3049,7 +3051,7 @@ function chefIntro(dt){
  writeLabel('ultTitle',t<1.6?tr('옛 기억이 나는군'):t<3.2?tr('내 능력을 보여주도록하G !!!'):tr('왼쪽부터 박자에 맞춰 번갈아!'));
  $('ultTitle').style.fontSize=t>=1.6&&t<3.2?'min(6.8vw,8vh)':'min(5.5vw,6vh)';$('ultTitle').style.marginBottom='0';
  if(t>=CHEF_INTRO){
- chefMode=2;chefTime=(t-CHEF_INTRO)/filmRate;powerClock=0;burstPlane.visible=false;
+ chefMode=2;chefTime=elapsed;powerClock=0;burstPlane.visible=false;
  scene.background.set(0x07383e);
  document.body.classList.remove('power');cleanInput();lane=0;x=bank=0;
  for(let c of cars)c.g.visible=true;
@@ -3070,7 +3072,7 @@ function tripChef(){
  if(ac){let n=ac.currentTime;tone(n,'sawtooth',345,.24,.48,63,910);hiss(n+.41,.36,.19,850)}
 }
 function chefTick(dt){
- chefTime+=dt;
+ chefTime+=dt*chefRate();
  if(chefMode===3){
  tumble+=dt;
  if(tumble>=.84)finishChef(false);
@@ -3681,7 +3683,7 @@ function overlay(t){
 }
 function update(dt,last=true){
  if(powerClock)return;
- tick++;clock+=dt;speed=(relic===2?2:1)*Math.min(7.05,4.05+.29*(car-1));travel+=dt*speed;
+ tick++;clock+=dt;speed=(relic===2?2:1)*runSpeed();travel+=dt*speed;
  let goal=lane*STEP,delta=goal-x;if(stepLock<=0)x+=clamp(delta,-dt*4.65,dt*4.65);bank=mix(bank,clamp(delta*3,-1,1),dt*13);
  if(Math.floor(travel/LEN)+1>car){car++;events=events.filter(e=>e.d>=travel-1);spawn(car);jingle();if(!stops.get(car-1))showNotice(fmt('{0}칸 진입!',car),Math.min(.84,3.2/speed))}
  noticeTime-=dt;
