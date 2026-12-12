@@ -1765,7 +1765,7 @@ let firstTap=null,stepLock=0;
 const held=new Map(),fliers=[],hotScene=group();
 function cleanInput(){held.clear();firstTap=null}
 function resetFight(){
- filmKey=null;filmRate=1;
+ filmViews.clear();filmKey=null;filmRate=1;
  if(chefMode)putDownChef();
  if(heartFilm)closeHeart();
  heartReady=false;reviveTime=0;$('spare').hidden=true;
@@ -3183,14 +3183,9 @@ function chefOverlay(){
 const filmViews=new Map();
 let filmKey=null,filmRate=1;
 function beginPower(kind='max'){
- filmKey=kind&&'g.mouse.film.'+kind;
+ filmKey=kind;
  document.body.classList.toggle('canSkip',!!filmKey);
- let seen=filmViews.get(filmKey)||0;
- if(filmKey)try{
- const saved=Number(localStorage.getItem(filmKey));
- if(Number.isInteger(saved)&&saved>seen)seen=Math.min(3,saved)
- }catch{}
- filmViews.set(filmKey,seen);
+ const seen=filmViews.get(filmKey)||0;
  filmRate=seen===0?1:seen<3?2:3;
  clearRelic();
  if(flightLeft)endFlight();
@@ -3241,9 +3236,7 @@ const pounding=[.01,.34,.61,.834,1.03,1.19,1.34,1.48,1.62,1.76];
 function powerFilm(dt){
  advanceFilm(dt*filmRate);
  if(!powerClock&&filmKey){
- const seen=Math.min(3,filmViews.get(filmKey)+1);
- filmViews.set(filmKey,seen);
- try{localStorage.setItem(filmKey,String(seen))}catch{}
+ filmViews.set(filmKey,Math.min(3,(filmViews.get(filmKey)||0)+1));
  filmKey=null;filmRate=1
  }
 }
@@ -3384,6 +3377,7 @@ function lose(){redraw=true;
  if(ac){let n=ac.currentTime;tone(n,'sine',112,.96,.26,33);[69,76,81].forEach((k,i)=>tone(n+.073*i,'triangle',hz(k),.3,.42))}
  return
  }
+ filmViews.clear();
  deathTip();clearRelic();
  if(flightLeft)endFlight();
  pickup.visible=false;
