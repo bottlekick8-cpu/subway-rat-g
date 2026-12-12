@@ -1743,7 +1743,8 @@ function cutscene(t,dt){
 
 
 
-const NEAR_WINDOW=.15, MAX_TIME=6, START_HEART=36, KEY_PAIR=100, PARRY_WINDOW=.140, PARRY_GAIN=16, PARRY_RECOVERY=.15;
+const NEAR_WINDOW=.25, NEAR_MAX_AT=.05, NEAR_MIN_GAIN=4, NEAR_MAX_GAIN=10;
+const MAX_TIME=6, START_HEART=36, KEY_PAIR=100, PARRY_WINDOW=.140, PARRY_GAIN=16, PARRY_RECOVERY=.15;
 let vitality=START_HEART,beamLeft=0,powerClock=0,impact=0,failTime=0,lockTime=0,hitTint=0,toast=0;
 let parries=0,slips=0,blasts=0,scorched=0,pulseClock=0,beamAudio=0,beatIndex=0;
 let firstTap=null,stepLock=0;
@@ -1930,7 +1931,8 @@ function checkReward(e,gap){
  if(e.spent||(flightLeft&&(e.king||e.type==="stretch"))||beamLeft>0||powerClock||e.evade===undefined||e.rewarded||gap>-.54||e.cleared)return;
  e.rewarded=true;
  if(Math.abs(e.l*STEP-x)<.28)return;
- let bonus=Math.round(3+5*clamp((NEAR_WINDOW-e.evade)/.1));
+ const closeness=clamp((NEAR_WINDOW-e.evade)/(NEAR_WINDOW-NEAR_MAX_AT));
+ const bonus=Math.round(mix(NEAR_MIN_GAIN,NEAR_MAX_GAIN,closeness));
  slips++;gain(bonus);feedback(tr('아슬아슬!')+'  +'+bonus,'#70ffd6',.54);
  if(ac){tone(ac.currentTime,'triangle',722,.26,.14,915);tone(ac.currentTime+.068,'sine',1188,.19,.19)}
 }
