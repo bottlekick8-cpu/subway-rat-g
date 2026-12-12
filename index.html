@@ -1757,7 +1757,7 @@ function cutscene(t,dt){
 
 
 
-const NEAR_WINDOW=.25, NEAR_MAX_AT=.05, NEAR_MIN_GAIN=4, NEAR_MAX_GAIN=10;
+const NEAR_METRES=1, NEAR_MAX_METRES=.2, NEAR_MIN_GAIN=4, NEAR_MAX_GAIN=10;
 const MAX_TIME=6, START_HEART=36, KEY_PAIR=100, PARRY_WINDOW=.140, PARRY_GAIN=16, PARRY_RECOVERY=.15;
 let vitality=START_HEART,beamLeft=0,powerClock=0,impact=0,failTime=0,lockTime=0,hitTint=0,toast=0;
 let parries=0,slips=0,blasts=0,scorched=0,pulseClock=0,beamAudio=0,beatIndex=0;
@@ -1817,7 +1817,7 @@ function atRisk(e){
  const remain=contactIn(e);
  return remain>=0&&remain<=(relic===1?.23:PARRY_WINDOW)
 }
-function dodge(dir,delay=0){
+function dodge(dir,pressedAt=travel){
  if(state!=='play'||powerClock||stepLock>0)return;
  let old=lane;move(dir);
  if(old===lane||beamLeft>0||smokeLeft>0)return;
@@ -1827,8 +1827,9 @@ function dodge(dir,delay=0){
  }
  for(let e of events){
  if(e.spent||e.cleared||e.l!==old||e.rewarded||Math.abs(x-old*STEP)>.12)continue;
- let left=contactIn(e);
- if(left>=0&&left+delay<=NEAR_WINDOW)e.evade=left+delay;
+ // Include the distance already run while checking for a two-button parry.
+ const left=contactIn(e),metres=left*speed+(travel-pressedAt);
+ if(left>=0&&metres<=NEAR_METRES+1e-9)e.evade=metres;
  }
 }
 function tap(id,dir){
@@ -1843,14 +1844,14 @@ function tap(id,dir){
  if(!beamLeft)parry();
  return
  }
- if(firstTap&&!firstTap.moved)dodge(firstTap.dir,clock-firstTap.started);
- firstTap={id,dir,started:clock,ms:now,old:lane,pos:x,moved:false};
+ if(firstTap&&!firstTap.moved)dodge(firstTap.dir,firstTap.pressedAt);
+ firstTap={id,dir,pressedAt:travel,ms:now,old:lane,pos:x,moved:false};
  if(beamLeft||smokeLeft>0||!events.some(atRisk)){dodge(dir);firstTap.moved=true}
 }
 function release(id){
  held.delete(id);
  if(firstTap?.id===id){
- if(!firstTap.moved)dodge(firstTap.dir,clock-firstTap.started);
+ if(!firstTap.moved)dodge(firstTap.dir,firstTap.pressedAt);
  firstTap=null
  }
 }
@@ -1930,7 +1931,7 @@ function playTime(dt){
  if(chefMode>=2){chefTick(dt);return}
  if(relic>=0)tickRelic(dt);
  if(waitingItem.length&&relic<0&&!flightLeft&&!smokeLeft&&!beamLeft&&safeLeft<=0){activateItem(waitingItem.shift());return}
- if(firstTap&&!firstTap.moved&&performance.now()-firstTap.ms>=46){dodge(firstTap.dir,clock-firstTap.started);firstTap.moved=true}
+ if(firstTap&&!firstTap.moved&&performance.now()-firstTap.ms>=46){dodge(firstTap.dir,firstTap.pressedAt);firstTap.moved=true}
  stepLock=Math.max(0,stepLock-dt);lockTime=Math.max(0,lockTime-dt);failTime=Math.max(0,failTime-dt);
  impact=Math.max(0,impact-dt);hitTint=Math.max(0,hitTint-dt);toast=Math.max(0,toast-dt);
  if(flightLeft)flyTick(dt);
@@ -1953,8 +1954,8 @@ function checkReward(e,gap){
  if(e.spent||(flightLeft&&(e.king||e.type==="stretch"))||beamLeft>0||powerClock||e.evade===undefined||e.rewarded||gap>-.54||e.cleared)return;
  e.rewarded=true;
  if(Math.abs(e.l*STEP-x)<.28)return;
- const closeness=clamp((NEAR_WINDOW-e.evade)/(NEAR_WINDOW-NEAR_MAX_AT));
- const bonus=Math.round(mix(NEAR_MIN_GAIN,NEAR_MAX_GAIN,closeness));
+ const closeness=clamp((NEAR_METRES-e.evade)/(NEAR_METRES-NEAR_MAX_METRES));
+ const bonus=e.evade<=NEAR_MAX_METRES+1e-9?NEAR_MAX_GAIN:Math.min(NEAR_MAX_GAIN-1,Math.round(mix(NEAR_MIN_GAIN,NEAR_MAX_GAIN,closeness)));
  slips++;gain(bonus);feedback(tr('아슬아슬!')+'  +'+bonus,'#70ffd6',.54);
  if(ac){tone(ac.currentTime,'triangle',722,.26,.14,915);tone(ac.currentTime+.068,'sine',1188,.19,.19)}
 }
