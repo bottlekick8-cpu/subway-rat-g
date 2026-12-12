@@ -2923,7 +2923,8 @@ function heartFX(){
 }
 
 // The player drives a passenger one step at a time. One clock for music, cues and judgement.
-const STEP_BEAT=.5,STEP_TOL=.16,CHEF_STEPS=20;
+const STEP_BEAT=60/150,STEP_TOL=STEP_BEAT*.32,CHEF_STEPS=20;
+const CHEF_INTRO=10*STEP_BEAT; // Two count-in beats put the first left step on a downbeat.
 let chefMode=0,chefTime=0,chefHits=0,pullTime=0,tumble=0,songBeat=-1,apology=null;
 const toque=group(head,0,.09,0),locks=[],driver=passenger(1,stage),arms=[];
 {
@@ -2973,14 +2974,14 @@ function cafeBeat(t){
  songBeat=j;
  if(!ac||muted)return;
  const n=ac.currentTime+.012,k=j%3,b=cafe[Math.floor(j/3)%cafe.length];
- if(!k){tone(n,'triangle',hz(b[0]),.55,.38);tone(n,'sine',hz(b[0]-12),.23,.4)}
- else for(let i=1;i<4;i++)tone(n,'triangle',hz(b[i]),.158,.193);
+ if(!k){tone(n,'triangle',hz(b[0]),.55,STEP_BEAT*.76);tone(n,'sine',hz(b[0]-12),.23,STEP_BEAT*.8)}
+ else for(let i=1;i<4;i++)tone(n,'triangle',hz(b[i]),.158,STEP_BEAT*.386);
  hiss(n,.064,.047,k?4800:1900);
  for(let i=0;i<2;i++){
- let f=hz(b[4+k*2+i]),a=n+i*.25;
- tone(a,'sawtooth',f,.087,.252,f*1.003,1760);
- tone(a,'square',f*.993,.056,.232,f,1390);
- tone(a,'triangle',f,.16,.244)
+ let f=hz(b[4+k*2+i]),a=n+i*STEP_BEAT/2;
+ tone(a,'sawtooth',f,.087,STEP_BEAT*.504,f*1.003,1760);
+ tone(a,'square',f*.993,.056,STEP_BEAT*.464,f,1390);
+ tone(a,'triangle',f,.16,STEP_BEAT*.488)
  }
 }
 function beginChef(){
@@ -2994,7 +2995,7 @@ function beginChef(){
 }
 function chefIntro(dt){
  powerClock+=dt;
- let t=powerClock,leap=ease((t-1.5)/.91),arc=sin(PI*leap),turn=ease((t-2.66)/1.59),narrow=clamp(1-ratio);
+ let t=powerClock,leap=ease((t-1.5)/.91),arc=sin(PI*leap),turn=ease((t-2.66)/(CHEF_INTRO-2.76)),narrow=clamp(1-ratio);
  cafeBeat(t);driver.root.visible=t>=1.5;
  toque.position.y=.088+.44*(1-ease(t/.67))+.03*Math.abs(sin(PI*t*4))*(1-ease(t/.9));
  toque.rotation.z=.18*(1-ease(t/.93));
@@ -3012,10 +3013,10 @@ function chefIntro(dt){
  cam.lookAt(0,.66+1.17*leap-.25*turn,-2.75);cam.rotateZ(-.13*arc)
  }
  cam.fov=43;burstPlane.scale.set(3.38*ratio,3.38,1);
- writeLabel('ultTitle',t<1.5?tr('여기서 쓸 예정은 아니엇다만...'):t<3.45?tr('내 능력을 보여주도록하G !!!'):tr('왼쪽부터 박자에 맞춰 번갈아!'));
- $('ultTitle').style.fontSize=t>=1.5&&t<3.45?'min(6.8vw,8vh)':'min(5.5vw,6vh)';$('ultTitle').style.marginBottom='0';
- if(t>=4.5){
- chefMode=2;chefTime=t-4.5;powerClock=0;burstPlane.visible=false;
+ writeLabel('ultTitle',t<1.5?tr('여기서 쓸 예정은 아니엇다만...'):t<3.2?tr('내 능력을 보여주도록하G !!!'):tr('왼쪽부터 박자에 맞춰 번갈아!'));
+ $('ultTitle').style.fontSize=t>=1.5&&t<3.2?'min(6.8vw,8vh)':'min(5.5vw,6vh)';$('ultTitle').style.marginBottom='0';
+ if(t>=CHEF_INTRO){
+ chefMode=2;chefTime=t-CHEF_INTRO;powerClock=0;burstPlane.visible=false;
  scene.background.set(0x07383e);
  document.body.classList.remove('power');cleanInput();lane=0;x=bank=0;
  for(let c of cars)c.g.visible=true;
@@ -3042,7 +3043,7 @@ function chefTick(dt){
  if(tumble>=.84)finishChef(false);
  return
  }
- cafeBeat(4.5+chefTime);
+ cafeBeat(CHEF_INTRO+chefTime);
  if(chefHits===CHEF_STEPS){if(chefTime-pullTime>=STEP_BEAT)finishChef(true)}
  else if(chefTime>(chefHits+2)*STEP_BEAT+STEP_TOL)tripChef()
 }
@@ -3063,7 +3064,7 @@ function steer(phase,lift){
  }
 }
 function chefView(){
- let progress=clamp((chefTime-pullTime)/.46),pull=sin(PI*progress)*(chefHits%2?-1:1);
+ let progress=clamp((chefTime-pullTime)/(STEP_BEAT*.92)),pull=sin(PI*progress)*(chefHits%2?-1:1);
  let fall=ease(tumble/.49),a=driver.root;
  steer((chefHits-1+ease(progress))*PI-PI/2,pull);
  a.rotation.x=1.43*fall-.095*sin(ease((tumble-.48)/.3)*PI);a.position.y=.085*fall;
@@ -3123,7 +3124,7 @@ function chefOverlay(){
  fx.beginPath();fx.arc(xx,cy,r,0,TAU);fx.fillStyle=on&&ready?color:'#091b23eb';fx.fill();
  fx.strokeStyle=on?color:'#fff7';fx.lineWidth=on?4:2;fx.stroke();
  if(on){
- fx.beginPath();fx.arc(xx,cy,r*(1+.65*clamp(wait/.5)),0,TAU);fx.lineWidth=2;fx.stroke();
+ fx.beginPath();fx.arc(xx,cy,r*(1+.65*clamp(wait/STEP_BEAT)),0,TAU);fx.lineWidth=2;fx.stroke();
  }
  fx.strokeStyle=on&&ready?'#051c21':on?color:'#fff8';fx.lineWidth=r*.145;fx.lineCap='round';fx.lineJoin='round';fx.beginPath();
  fx.moveTo(xx-s*.22*r,cy-.44*r);fx.lineTo(xx+s*.24*r,cy);fx.lineTo(xx-s*.22*r,cy+.44*r);fx.stroke()
@@ -3132,11 +3133,11 @@ function chefOverlay(){
  let span=Math.min(w*.5-3.58*r,5.4*r);
  rr(fx,-span,-r*.99,2*span,r*1.98,r*.39,'#08171eed');
  fx.fillStyle=miss?'#ff745e':'#ffe9b1';fx.font='850 '+r*.52+'px Han,system-ui';
- fx.fillText(miss?tr('헛디뎠G!'):chefTime<.8?tr('왼쪽부터 박자에 맞춰 번갈아!'):tr('셰프 G')+'  '+chefHits+' / '+CHEF_STEPS,0,-r*.51,span*1.88);
+ fx.fillText(miss?tr('헛디뎠G!'):chefTime<STEP_BEAT*1.6?tr('왼쪽부터 박자에 맞춰 번갈아!'):tr('셰프 G')+'  '+chefHits+' / '+CHEF_STEPS,0,-r*.51,span*1.88);
  fx.fillStyle='#819799';fx.fillRect(-span*.9,r*.31,span*1.8,2);
  rr(fx,-r*.44,-r*.12,r*.88,.91*r,r*.18,chefTime-pullTime<.17?'#fff7dc':'#fff3');
  for(let j=chefHits;j<Math.min(CHEF_STEPS,chefHits+4);j++){
- let v=((j+2)*STEP_BEAT-chefTime)*span*.81;
+ let v=(j+2-chefTime/STEP_BEAT)*span*.405;
  if(v>span*.9)continue;
  let d=j%2?1:-1;
  poly(d<0?'#74f5ec':'#ffc760',v-d*r*.22,.06*r,v+d*r*.25,.34*r,v-d*r*.22,.62*r)
