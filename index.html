@@ -397,6 +397,22 @@ html:not([lang=ko]) #result .action{min-width:7.4em}
 }
 
 
+#hubList .entry{grid-template-columns:1.6em minmax(0,1fr) auto 37px;padding:4px 5px}
+#hub .safetyMenu,#hub .manageBlocks{font:650 14px system-ui,sans-serif;color:#ffdb8c;background:#365447;border-radius:7px;padding:5px 8px}
+#hub .manageBlocks{font-size:12px;min-height:32px}
+#listLabel{flex-wrap:wrap;gap:5px}
+#hub .safetySheet{position:absolute;inset:0;display:grid;place-items:center;padding:10px;background:#061212cc;pointer-events:auto;z-index:25}
+#hub .safetySheet section{max-height:100%;min-height:0;overflow:auto;touch-action:pan-y;width:min(335px,100%);padding:15px;background:#18302f;border:1px solid #bb9457;border-radius:14px;box-sizing:border-box;font:600 15px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+#hub .safetySheet strong{font-size:18px;color:#ffd273}
+#hub .safetySheet p{color:#cee1db;margin:6px 0 10px}
+#hub .safetySheet button{width:100%;background:#31524c;color:#fff4d4;border-radius:8px;margin:4px 0;padding:8px;font:650 15px system-ui,sans-serif}
+#hub .safetySheet .hubLine button{width:auto;flex-shrink:0}
+#hub .safetySheet button.safetyWarn{color:#ffb198}
+#hub .safetySheet button.safetyCancel{background:#0d2121;color:#b2d5ca}
+#hub .safetySheet button:disabled{opacity:.6}
+#hub .safetySheet{grid-template-rows:minmax(0,1fr)}
+#hub .safetySheet section{overscroll-behavior:contain}
+
 </style></head>
 <body>
 <canvas id="world"></canvas>
@@ -645,7 +661,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 const $=id=>document.getElementById(id), T=THREE, PI=Math.PI, TAU=PI*2, sin=Math.sin, cos=Math.cos, clamp=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)), ease=t=>(t=clamp(t))*t*(3-2*t), mix=(a,b,t)=>a+(b-a)*t;
 const LEN=22, STEP=.56, lanes=[-1,0,1];
 const languages=['ko','en','ru','vi','mouse','id'], translations=new Map(), signUpdates=[];
-for(const line of "멈출 수 없G|Can’t Stop G|Не тормози, G!|Chạy đi, G!|찍..! 찍찍!!|G Tak Bisa Berhenti!\n언어 설정|Language|Язык|Ngôn ngữ|🐭|Bahasa\n최고 기록|Best|Рекорд|Kỷ lục|찍!|Rekor\n달리기 시작|Run!|Бежать!|Chạy thôi!|찍 찍 !!|Mulai lari\n또는|or|или|hoặc|·|atau\n이동|Move|Движение|Di chuyển|찍|Geser\n← + → 동시 패링|← + → Parry|← + → Парировать|← + → Đỡ đòn|← + → 찍찍!|← + → Tangkis\n좌우 터치로 이동 · 양쪽 동시 터치로 패링!|Tap left or right to move · Both to parry|Касайся краёв, чтобы бежать вбок. Оба сразу — блок!|Chạm trái/phải để né · Chạm cả hai để đỡ|← 찍 · 찍 →   ← + → 찍찍!!|Ketuk kiri/kanan untuk geser · Keduanya untuk menangkis!\n건너뛰기|Skip|Пропустить|Bỏ qua|찍!|Lewati\n심장박동|Heartbeat|Сердцебиение|Nhịp tim|찍찍|Detak jantung\n밟혔G!|Oh, rats!|Допищался!|Bẹp dí rồi!|찍…!|Keinjak, G!\n혔G!|Oh, rats!|Допищался!|Bẹp dí rồi!|찍…!|Keinjak, G!\n도달 기록|Distance|Дистанция|Quãng đường|찍|Jarak\nTIP|TIP|СОВЕТ|MẸO|찍|TIPS\n다시 달리기|Run again|Ещё раз|Chạy lại|찍찍!!|Lari lagi\n처음으로|Main menu|В меню|Về menu|찍…|Beranda\n랭킹 등록 · 보기|Scores & ranks|Мой рейтинг|Xếp hạng|🏆 찍!|Kirim skor · Peringkat\n피드백 남기기|Give feedback|Оставить отзыв|Góp ý|💬 찍찍!|Beri masukan\n랭킹|Ranks|Рейтинг|Xếp hạng|찍!|Peringkat\n랭킹 TOP 10|Top 10|Топ-10|Top 10|🏆 10 찍!|10 Besar\n피드백|Feedback|Отзывы|Góp ý|💬 찍찍|Masukan\n소리 끄기|Mute|Выключить звук|Tắt âm|🔇 찍|Matikan suara\n소리 켜기|Unmute|Включить звук|Bật âm|🔊 찍|Nyalakan suara\n소리 (M)|Sound (M)|Звук (M)|Âm thanh (M)|♪ (M)|Suara (M)\n전체 화면|Fullscreen|На весь экран|Toàn màn hình|↗ 찍|Layar penuh\n전체 화면 (F)|Fullscreen (F)|На весь экран (F)|Toàn màn hình (F)|↗ (F)|Layar penuh (F)\n3D 화면을 열 수 없어요. 하드웨어 가속을 켠 Chrome 또는 Edge에서 열어 주세요.|Can’t load 3D. Enable hardware acceleration in Chrome or Edge.|Не удалось запустить 3D. Включите аппаратное ускорение в Chrome или Edge.|Không thể mở 3D. Hãy bật tăng tốc phần cứng trong Chrome hoặc Edge.|⚠ 찍… 찍찍!|Tampilan 3D gagal dimuat. Buka di Chrome atau Edge dengan akselerasi perangkat keras aktif.\n쥐도 새도 모르게? 난 찍 소리 나는데!|It’s a rat race. I’m the rat.|Тише едешь — мыши обгонят!|Chuột rút? Tôi là chuột chạy!|찍..! 찍 찍 찍 !!|Tikus kecil, nyali segede KRL!\n◀  출입문  ▶|◀ DOORS ▶|◀ ДВЕРИ ▶|◀ CỬA ▶|◀ 찍 ▶|◀  PINTU  ▶\n▣   G 선    ·    막 차   23:59|▣ LINE G · LAST TRAIN 23:59|▣ ЛИНИЯ G · ПОСЛЕДНИЙ 23:59|▣ TUYẾN G · CHUYẾN CUỐI 23:59|▣ 찍 · 찍찍 23:59|▣   Jalur G   ·   Terakhir 23:59\nG  노선도|LINE G MAP|СХЕМА ЛИНИИ G|SƠ ĐỒ TUYẾN G|찍 찍찍|Rute G\nG   ·   다음 칸|G · NEXT CAR|G · СЛЕД. ВАГОН|G · TOA TIẾP THEO|찍 · 찍찍|G  ·  Gerbong berikut\nG    중앙역    G|G   CENTRAL   G|G   ЦЕНТРАЛЬНАЯ   G|G   GA TRUNG TÂM   G|찍   찍찍   찍|G    Stasiun Pusat    G\n1호선|Line 1|Линия 1|Tuyến 1|1 찍|Jalur 1\n셔플왕|Shuffle King|Король шаффла|Vua nhảy|찍찍|Raja Shuffle\n두 번 꺾어 옆줄로!|Two feints, then a slide!|Два финта и рывок вбок!|Đảo hai lần rồi lướt ngang!|찍! 찍! ↔|Belok dua kali ke jalur sebelah!\n등산대장|Peak Stomper|Альпинист|Trùm leo núi|찍…찍|Ketua Pendaki\n뛰어올라 두 발 착지!|Jumps and stomps with both feet!|Прыжок и удар обеими ногами!|Nhảy lên rồi giậm cả hai chân!|↑ 찍 ↓ 찍!|Awas, mendarat dengan dua kaki!\n캐리어 폭주족|Baggage Bandit|Лихач с багажом|Quái xế va li|찍찍찍|Pembalap Koper\n가방부터 피하세요!|Dodge the bag first!|Сначала обойди чемодан!|Né va li trước!|🧳 찍!|Hindari kopernya dulu!\n황금대왕|Golden King|Золотой царь|Vua vàng|찍!!|Raja Emas\n지팡이 먼저, 다음은 발!|Cane first, then boots!|Сначала трость, потом сапог!|Gậy trước, chân sau!|찍… 찍!!|Tongkat dulu, lalu kaki!\n중앙역 · 오른쪽 문 열림|Central · Doors right|Центральная · Двери справа|Ga Trung Tâm · Cửa bên phải|찍찍 → 찍!|Stasiun Pusat · Pintu kanan\n중앙역 · 왼쪽 문 열림|Central · Doors left|Центральная · Двери слева|Ga Trung Tâm · Cửa bên trái|찍찍 ← 찍!|Stasiun Pusat · Pintu kiri\n나.. G.. 약을 먹었다..|I’m G. I took a pill…|Я мышь по имени G. Проглотил таблетку…|Tôi là chuột G… vừa nuốt một viên thuốc…|찍… 찍… 찍찍…|Aku.. G.. menelan pil..\n심장 박동이 느려지면 죽는 약..!|If my heart slows down, I’m toast!|Пульс упадёт — мне конец!|Tim đập chậm là tôi toi!|찍찍… 찍… 찍?!|Kalau detak jantungku melambat, aku mati..!\n그래서.. 나..|So I…|Поэтому я…|Thế nên tôi…|찍… 찍…|Jadi.. aku..\n달린다.. !!!!!|RUN FOR MY LIFE!!!|БЕГУ-У-У!!!|CHẠY HẾT TỐC!!!|찌이이익!!!|LARIIII!!!!!\n둠칫G!  +3|On beat! +3|В ритм! +3|Đúng nhịp! +3|찍찍! +3|Asyik, G! +3\n아직이G!|Missed!|Мимо!|Trượt rồi!|찍…!|Belum, G!\n주먹G!|Paw punch!|Удар лапой!|Đấm!|찍찍!|Pukul, G!\n패링!|Parry!|Блок!|Đỡ đòn!|찍!|Tertangkis!\n폭주 종료|Laser off|Луч погас|Hết laser|찍…|Laser habis\n아슬아슬!|By a whisker!|На волосок!|Suýt nữa!|찍…!|Nyaris!\n레이저|Laser|Луч|Laser|찍!|Laser\n심박|Pulse|Пульс|Tim|찍|Nadi\nMAX|MAX|МАКС|MAX|찍!|MAKS\n양쪽 터치!|Tap both sides!|Нажми с двух сторон!|Chạm cả hai bên!|← 찍! →|Ketuk keduanya!\n← + →  주먹G!|← + → Punch!|← + → Удар!|← + → Đấm!|← + → 찍찍!|← + → Pukul!\n← + →  패링!|← + → Parry!|← + → Блок!|← + → Đỡ!|← + → 찍!|← + → Tangkis!\n아이템 보관 중G!|Item saved!|В запасе!|Đã cất đồ!|찍찍!|Item disimpan, G!\n칙…|Click…|Чирк…|Tách…|찍…|Cekrek…\n치이익!|Fssst!|Пш-ш-ш!|Xèooo!|찌이익!|Sssst!\n후우…|Phew…|Фу-ух…|Phù…|찍…|Fuuuh…\n콜록콜록!|Cough, cough!|Кхе-кхе!|Khụ khụ!|찍! 찍!|Uhuk uhuk!\n콜록!|Cough!|Кхе!|Khụ!|찍!|Uhuk!\n다시 달려!|Back to the race!|Снова в путь!|Chạy tiếp!|찍찍!|Lari lagi!\n요정G~|Fairy G~|Фея G~|Tiên G ơi~|찍찍~♡|Peri G~\n발은 통과!  몸통 조심!|Fly over feet. Dodge torsos!|Выше ног! Облетай людей!|Bay qua chân, né thân người!|↑ 찍! ↔ 찍찍!|Lewati kaki! Awas badannya!\n♡ 큐티 요정봉|♡ Fairy wand|♡ Палочка феи|♡ Đũa tiên|♡ 찍찍|♡ Tongkat peri\n착지!|Touchdown!|Посадка!|Hạ cánh!|찍!|Mendarat!\n둠칫둠칫 헤드폰|Bass headphones|Наушники с басом|Tai nghe cực bốc|찍♪ 찍♪|Headphone disko\n천년산삼|Ancient ginseng|Древний женьшень|Sâm nghìn năm|찍…찍|Ginseng seribu tahun\n무면허 캐리어|Unlicensed luggage|Чемодан без прав|Va li không bằng lái|찍찍찍|Koper tanpa SIM\n절대권력의 금관|Crown of command|Царская корона|Vương miện tối cao|찍!!|Mahkota mutlak\n둠칫.. 둠칫..|Boom… boom…|Бум… бум…|Bùm… bùm…|찍… 찍…|Dug.. dug..\n리듬을 타는 거G !!!|DROP THE BEAT!!!|МЫШЬ В РИТМЕ!!!|QUẨY LÊN NÀO!!!|찍! 찍찍!!|Ikuti iramanya, G!!!\nG..G..|G… G…|G… G…|G… G…|찍… 찍…|G..G..\nFKN EG !!|FKN EG !!|FKN EG !!|FKN EG !!|찍찍 찍!!|FKN EG !!\n시동 걸어..|Start the engine…|Заводи…|Nổ máy…|찍…|Nyalakan mesin..\n풀악셀이G !!!|FULL SQUEAK AHEAD!|ГАЗ В ПОЛ!!!|HẾT GA!!!|찌이이익!!|Gaspol, G!!!\n영역 전개...|My domain…|Мои владения…|Lãnh địa của ta…|찍… 찍…|Perluasan wilayah...\nG.. SPOT.. !!!|G.. SPOT.. !!!|G.. SPOT.. !!!|G.. SPOT.. !!!|찍… 찍찍… !!!|G.. SPOT.. !!!\n박살났G!|Busted!|Вдребезги!|Vỡ tan!|찍…!|Hancur, G!\n맨발이G!|Back on paws!|Снова на лапах!|Lại chạy bộ!|찍찍!|Nyeker, G!\n박자에 맞춰 이동!|Move to the beat!|Двигайся в такт!|Né theo nhịp!|♪ 찍 찍!|Geser sesuai irama!\n패링으로 주먹질!|Parry to punch!|Блок и удар!|Đỡ để đấm!|찍! 찍!!|Tangkis untuk memukul!\n2배속 · 3회 보호|2× speed · 3 hits|Скорость ×2 · 3 удара|Tốc độ ×2 · Đỡ 3 lần|×2 찍 · 3 찍|2× cepat · Tahan 3 benturan\n길을 열어라G!|Make way!|Дорогу царю!|Mau nhường đường!|찍찍찍!!|Beri jalan untuk G!\n바퀴 날아갔G!|Lost a wheel!|Колесо отлетело!|Rơi bánh rồi!|찍…!|Rodanya copot, G!\n한 번 남았G!|One hit left!|Ещё один удар!|Còn một lần!|1 찍!|Tinggal sekali, G!\n쾅!|THUMP!|ТУК!|THỊCH!|찍!|DUG!\n쾅! 쾅!|THUMP! THUMP!|ТУК! ТУК!|THỊCH! THỊCH!|찍! 찍!|DUG! DUG!\n쾅! 쾅! 쾅!|THUMP! THUMP! THUMP!|ТУК! ТУК! ТУК!|THỊCH! THỊCH! THỊCH!|찍! 찍! 찍!|DUG! DUG! DUG!\n심박 MAX|MAX PULSE|ПУЛЬС НА ПРЕДЕЛЕ|TIM ĐẬP CỰC ĐẠI|찍찍 찍!!!|Nadi MAKS\n찌이이이이이익!!!|SQUEEEEEAK!!!|ПИ-И-И-И!!!|CHÍÍÍÍT!!!|찌이이이이이익!!!|CIIIIIIIT!!!\n발을 피해 달려!|Dodge those feet!|Берегись ног!|Né chân đi!|찍! 찍찍!!|Lari, hindari kaki!\n최고 기록 경신!|New personal best!|Новый рекорд!|Kỷ lục mới!|찍! 찍찍!!|Rekor baru!\n이번 도전 기록|This run|Результат забега|Lượt này|찍…|Hasil lari\n{0}칸|Car {0}|Вагон {0}|Toa {0}|{0} 찍|Gerbong {0}\n{0}칸 진입!|Car {0}!|Вагон {0}!|Toa {0}!|{0} 찍!|Masuk gerbong {0}!\n{0}초|{0}s|{0} с|{0} giây|{0}″|{0} dtk\n패링 {0}회  ·  아슬아슬 {1}회  ·  폭주 {2}회|Parries {0} · Dodges {1} · Lasers {2}|Блоки {0} · Увороты {1} · Лучи {2}|Đỡ {0} · Né sát {1} · Laser {2}|찍 {0} · 찍찍 {1} · 찌익 {2}|Tangkis {0} · Nyaris {1} · Laser {2}\n패링으로 아이템을 획득하세요!|Parry to get items!|Отбивай удары, чтобы получить предметы!|Đỡ đòn để nhận vật phẩm!|찍찍! → 🎁|Tangkis untuk dapat item, G!\n케이크는 진짜에요 ! 믿어야G!|The cheesecake is real. I checked with my teeth.|Сыр бесплатный! А где тут мышеловка?|Có bánh thật mà! Chuột đã nếm thử rồi!|찍… 🧀… 찍!|Kuenya asli! Percaya deh, G!\n찍..찍찍G !|I paid the fare. Why am I still in the rat race?|Я не заяц! Я мышь. Билет нужен?|Chuột máy tính cần nhấp đúp. Chuột này cần đỡ đòn!|찍.. 찍찍 찍 !|Cit.. cit cit, G!\n꼬리칸까지 가야 진짜 꼬리표를 떼G!|I asked for a mouse pad. They gave me a train ticket.|Мышка за кошку, кошка за… Стоп, а кто за мной?!|Chuột nhà người ta sa chĩnh gạo. Tôi sa vào toa tàu!|찍? 찍찍… 찍!!!|Ke gerbong ekor? Ekor G sudah duluan!\n무임승차 아니G. 발로 찍고 탔G!|I’m a wireless mouse. Why am I on rails?|Ехал за сыром. Мышь проехала, сыр остался.|Mèo đuổi chuột? Hôm nay cả toa đuổi tôi!|찍 찍… 찍찍?!|G bukan penumpang gelap. Tap pakai kaki!\n빌런을 패링하면 반반이G! 전용템 아니면 꽝!|Parry a villain for a 50% shot at their special item.|Блокируй злодея. Шанс получить его предмет — 50%.|Đỡ đòn của trùm có 50% cơ hội nhận đồ riêng!|찍! 50% 🎁|Tangkis bos, peluang item khususnya 50%, G!\n발이 닿기 직전에 피할수록 심박이 더 오르G!|The closer the dodge, the bigger the pulse boost.|Чем позже увернёшься, тем сильнее забьётся сердце.|Né càng sát lúc bị giẫm, tim càng đập nhanh!|찍… 찍! ♥↑|Makin mepet menghindar, makin kencang nadi G!\n심박 MAX! 레이저는 내가 달리는 줄로 나가G!|Full pulse fires a laser down your lane!|При полном пульсе луч бьёт по твоей дорожке!|Tim đầy thì laser bắn dọc làn đang chạy!|♥↑ 찌이익!!|Nadi MAKS! Laser mengikuti jalur G!\n패링을 헛치면 잠깐 발이 묶이G!|Miss a parry and your paws lock up briefly.|Промахнулся с блоком? Лапы на миг застыли.|Đỡ hụt là chân bị khựng một nhịp!|찍… 찍?!|Salah tangkis, G tak bisa geser sesaat!\n캐리어는 세 번 맞으면 박살나G!|Your suitcase breaks on the third hit.|Чемодан сломается от третьего удара.|Va li vỡ sau ba lần va chạm!|🧳 3 찍!|Koper G hancur setelah 3 benturan!\n황금대왕의 지팡이도 패링할 수 있G!|You can even parry the Golden King’s cane!|Можно отбить даже трость Золотого царя!|Đỡ được cả gậy của Vua vàng đấy!|찍! 찍찍!!|Tongkat Raja Emas juga bisa ditangkis, G!\n앉은 승객이 발을 당기면 곧 뻗는 거G!|When a seated rider pulls back a foot, a kick is coming!|Пассажир поджал ноги? Сейчас вытянет!|Khách ngồi vừa co chân? Sắp duỗi ra đấy!|찍… 찍!!|Kaki ditarik? Sebentar lagi selonjoran, G!\n역에선 옆문도 조심해야G! 승객이 가로로 지나가요.|At stops, watch for people crossing from the doors.|На станциях пассажиры идут поперёк вагона!|Tới ga nhớ coi chừng người băng ngang cửa!|↔ 찍찍!|Awas pintu samping, G! Penumpang menyeberang di stasiun.\n요정G도 서 있는 승객의 몸통은 피해야G!|Even a fairy mouse has to dodge torsos!|Даже мышке с крыльями нужно облетать людей!|Chuột tiên vẫn phải né người đứng!|↑ 찍! ↔ 찍찍!|Peri G tetap harus menghindari badan penumpang!\n멈춘 승객의 발도 피해야G!|Frozen feet can still flatten you!|Даже неподвижный ботинок опасен!|Chân đứng yên vẫn có thể làm bạn bẹp dí!|찍… 찍찍!!|Kaki yang diam juga berbahaya, G!\n좌우 동시 터치G!|Tap both sides at once!|Коснись обоих краёв сразу!|Chạm cả hai bên cùng lúc!|← 찍찍! →|Ketuk dua sisi, G!\n동시에 누르는 거G!|Press both at once!|Нажми обе сразу!|Nhấn cả hai cùng lúc!|찍찍!|Tekan bersamaan, G!\n랭킹과 피드백|Rankings and feedback|Рейтинг и отзывы|Xếp hạng và góp ý|🏆 💬|Peringkat dan masukan\n닫기|Close|Закрыть|Đóng|×|Tutup\n공지|News|Важно|Tin mới|📣|Info\n아이템 아이디어 받습니다|Got an item idea? Share it here!|Предлагайте идеи для предметов!|Bạn muốn có vật phẩm gì? Góp ý nhé!|찍… 🎁? 찍찍!!|Punya ide item baru? Tulis di sini!\n닉네임·기록 공개|Public name & score|Имя и счёт видны всем|Tên và điểm công khai|🌐 찍찍!|Nama dan skor akan tampil\n닉네임|Nickname|Ник|Biệt danh|찍|Nama\n닉네임 2~10자|Name, 2–10 characters|Ник, 2–10 знаков|Tên, 2–10 ký tự|찍 2–10|Nama 2–10 karakter\n기록 등록|Submit|Записать|Gửi điểm|찍!|Kirim skor\n문자와 숫자만 가능해요. 이 브라우저의 최고 기록만 남아요.|Letters and digits only. Only your best run in this browser counts.|Только буквы и цифры. Учитывается лучший результат в этом браузере.|Chỉ dùng chữ và số. Chỉ lưu kỷ lục trên trình duyệt này.|찍… 찍 찍! 🏆|Hanya huruf dan angka. Hanya skor terbaik di peramban ini yang disimpan.\n모두에게 익명으로 공개돼요. 욕설과 개인정보는 적지 마세요.|Public and anonymous. No profanity or personal details.|Отзыв виден всем, без имени. Без ругани и личных данных.|Góp ý ẩn danh, ai cũng đọc được. Đừng viết lời tục hoặc thông tin cá nhân.|🌐 찍찍! 🚫 🤬|Masukan tampil anonim untuk umum. Jangan tulis kata kasar atau data pribadi.\n어떤 점이 좋았나요? 아쉬운 점도 알려주세요.|What did you like? What could be better?|Что понравилось? Что стоит улучшить?|Bạn thích gì? Có gì cần cải thiện?|찍…? 찍찍?!|Apa yang kamu suka? Apa yang perlu diperbaiki?\n공개로 남기기|Post publicly|Опубликовать|Đăng công khai|🌐 찍!!|Kirim ke publik\n새로고침|Refresh|Обновить|Tải lại|↻ 찍|Muat ulang\n이전 피드백 더 보기|Older posts|Ещё отзывы|Xem thêm góp ý|↓ 찍찍|Lihat masukan sebelumnya\n내 랭킹 기록 삭제|Remove my score|Удалить мой результат|Xóa điểm của tôi|🗑 🏆 찍|Hapus skor saya\n문자와 숫자로 닉네임을 2~10자 입력해 주세요.|Use 2–10 letters or digits.|Введите от 2 до 10 букв или цифр.|Dùng từ 2 đến 10 chữ cái hoặc chữ số.|2–10 찍!|Masukkan nama berisi 2–10 huruf atau angka.\n욕설이나 부적절한 표현을 빼고 다시 입력해 주세요.|Please remove offensive language and try again.|Уберите грубые выражения и попробуйте снова.|Hãy bỏ từ ngữ không phù hợp rồi thử lại.|🚫 찍찍!!|Hapus kata kasar atau ungkapan yang tidak pantas.\n2~240자로 작성해 주세요. 링크, 연락처, 일부 특수문자는 사용할 수 없어요.|Use 2–240 characters. No links, contact info or unsupported symbols.|От 2 до 240 знаков. Без ссылок, контактов и особых символов.|Viết 2–240 ký tự. Tránh liên kết, thông tin liên hệ và ký tự đặc biệt.|2–240 찍…!|Gunakan 2–240 karakter, tanpa tautan, kontak, atau simbol tertentu.\n사용 중인 닉네임이에요. 다른 이름을 입력해 주세요.|Name taken. Try another.|Ник занят. Выберите другой.|Tên đã có người dùng. Hãy chọn tên khác.|찍?! 찍찍…|Nama sudah dipakai. Pilih nama lain.\n잠시 후 다시 시도해 주세요.|Please try again shortly.|Попробуйте чуть позже.|Hãy thử lại sau.|찍… 찍…|Coba lagi sebentar lagi.\n같은 글은 5분 뒤에, 새 글은 45초 뒤에 남길 수 있어요.|Wait 45 seconds between posts or 5 minutes to repeat one.|Новый отзыв через 45 секунд, повторный — через 5 минут.|Chờ 45 giây để đăng bài mới, 5 phút để đăng lại.|⏳ 찍 45″ · 찍찍 5′|Tunggu 5 menit untuk pesan yang sama atau 45 detik untuk pesan baru.\n등록 시간이 지났어요. 다음 판에서 다시 도전해 주세요.|Time’s up. Submit after your next run.|Время вышло. Попробуйте после следующего забега.|Hết thời gian gửi điểm. Hãy thử ở lượt sau.|찍… ⏳|Waktu habis. Coba lagi di permainan berikutnya.\n기록을 확인할 수 없어요. 다음 판에서 다시 도전해 주세요.|Couldn’t verify this run. Try again next run.|Не удалось проверить результат. Попробуйте в следующем забеге.|Không xác minh được điểm. Hãy thử ở lượt sau.|찍… 🏆?|Skor tidak bisa diverifikasi. Coba lagi di permainan berikutnya.\n연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.|Connection lost. Please try again.|Нет связи. Попробуйте ещё раз.|Mất kết nối. Hãy thử lại.|⚠ 찍…|Koneksi bermasalah. Coba lagi nanti.\n온라인 게임에서 이용할 수 있어요.|Available in the online game.|Доступно в онлайн-версии.|Có trong phiên bản trực tuyến.|🌐 찍…|Hanya tersedia saat bermain daring.\n이 브라우저에서 작성한 글만 지울 수 있어요.|You can only remove posts made in this browser.|Можно удалить только свои отзывы из этого браузера.|Chỉ xóa được bài đã đăng từ trình duyệt này.|🚫 찍!|Hanya bisa dihapus dari peramban yang dipakai untuk menulisnya.\n기록 등록과 글쓰기는 브라우저 저장 공간을 허용해야 해요.|Allow browser storage to submit scores or feedback.|Разрешите хранение данных в браузере для записи результатов и отзывов.|Cho phép trình duyệt lưu dữ liệu để gửi điểm hoặc góp ý.|⚠ 찍찍…|Izinkan penyimpanan peramban untuk mengirim skor dan masukan.\n내 기록|You|Вы|Bạn|🐭|Rekor saya\n{0}위|#{0}|№{0}|#{0}|🏆{0}|Peringkat {0}\n{0} m 더!|{0} m to go!|Ещё {0} м!|Còn {0} m!|+{0} m 찍!|{0} m lagi!\n1위 돌파!|In the lead!|Лидер!|Dẫn đầu!|1 찍!!|Menyalip juara!\n내 순위|My rank|Моё место|Hạng của tôi|🐭|Peringkat saya\n내 기록 경신까지|Beat your best in|До рекорда|Để phá kỷ lục|찍…|Menuju rekor pribadi\n{0} m만 더!|{0} m more!|Ещё {0} м!|Thêm {0} m!|+{0} m 찍!|Tinggal {0} m!\n1위 기록 돌파!|You beat the top score!|Лучший результат побит!|Bạn đã phá kỷ lục số 1!|🏆 1 찍찍!|Rekor juara terlewati!\n이미 더 높거나 같은 기록이 등록돼 있어요.|Your saved score is at least this high.|Уже есть такой же или лучший результат.|Bạn đã có điểm bằng hoặc cao hơn.|찍… 🏆|Sudah ada skor yang sama atau lebih tinggi.\n아직 등록된 기록이 없어요. 첫 1위에 도전해 보세요!|No scores yet. Take the first spot!|Результатов пока нет. Займите первое место!|Chưa có điểm nào. Hãy giành hạng nhất!|🏆… 찍?|Belum ada skor. Jadilah yang pertama!\n내 글|You|Вы|Bạn|🐭|Tulisan saya\n익명|Anonymous|Аноним|Ẩn danh|찍|Anonim\n삭제|Delete|Удалить|Xóa|🗑|Hapus\n이 피드백을 삭제할까요?|Delete this post?|Удалить отзыв?|Xóa góp ý này?|🗑 💬 찍?|Hapus masukan ini?\n피드백을 삭제했어요.|Post deleted.|Отзыв удалён.|Đã xóa góp ý.|🗑 찍!|Masukan dihapus.\n첫 피드백을 기다리고 있어요!|Be the first to leave feedback!|Оставьте первый отзыв!|Hãy là người góp ý đầu tiên!|찍… 찍?|Jadilah yang pertama memberi masukan!\n잠시만요…|Loading…|Загрузка…|Đang tải…|찍…|Sebentar…\n전체 순위 · 거리순|Farthest runs|Рейтинг по дистанции|Xếp hạng theo quãng đường|🏆 찍찍|Peringkat · Jarak\n모두의 피드백|Public feedback|Все отзывы|Góp ý công khai|💬 찍찍찍|Masukan pemain\n이번 기록|This run|Забег|Lượt này|찍|Skor ini\n게임이 끝나면 피드백을 남길 수 있어요.|Leave feedback after a run.|Оставьте отзыв после забега.|Bạn có thể góp ý sau khi chạy xong.|찍… → 💬|Kamu bisa menulis masukan setelah permainan berakhir.\n이 브라우저의 공개 랭킹 기록을 삭제할까요? 기기 최고 기록은 남아요.|Remove this browser’s public score? Your local best will stay.|Удалить результат из рейтинга? Рекорд на устройстве останется.|Xóa điểm công khai của trình duyệt này? Kỷ lục trên máy vẫn còn.|🗑 🌐 🏆 찍?|Hapus skor publik dari peramban ini? Rekor lokal tetap ada.\n랭킹 기록을 삭제했어요.|Score removed.|Результат удалён.|Đã xóa điểm.|🗑 🏆 찍!|Skor dihapus.\nTOP 10 진입! {0}위에 올랐어요.|Top 10! You’re #{0}!|Вы в топ-10! Место №{0}!|Vào top 10! Bạn đứng hạng {0}!|🏆 10! {0} 찍!!|Masuk 10 besar! Peringkat {0}.\n기록을 등록했어요. 현재 {0}위예요.|Score saved. Rank #{0}.|Записано. Ваше место — {0}.|Đã lưu. Bạn đứng hạng {0}.|🏆 {0} 찍!|Skor terkirim. Peringkat {0}.\n기존 최고 기록을 유지했어요.|Your best score stands.|Ваш рекорд сохранён.|Kỷ lục cũ vẫn được giữ.|🏆 찍…|Rekor sebelumnya tetap tersimpan.\n피드백이 공개됐어요. 감사합니다!|Posted. Thank you!|Отзыв опубликован. Спасибо!|Đã đăng. Cảm ơn bạn!|🌐 찍! ♡|Masukan diterbitkan. Terima kasih!\n보통의 G가 아니G..|No ordinary mouseterpiece…|Я не простая мышь…|Ta đâu phải chuột thường…|찍..! 찍찍…|G bukan tikus biasa..\n하이브리드 심장|Hybrid Heart|Гибридное сердце|Tim lai|찍찍찍!|Jantung hibrida\nGG 리오레이비 !!|GG RIO RAY BEE!!|GG РИО РЭЙ БИ!!|GG RIO RÂY BI!!|찍찍 찍찌이익!!|GG RIOREIVI!!\n부활했G!|Back in the rat race!|Снова в строю, пи-пи!|Chuột hồi sinh!|♥ 찍찌익!|G hidup lagi!\n부활 1회 충전G!|One extra life!|Ещё одна жизнь!|Thêm một mạng!|♥ +1 찍!|1 nyawa cadangan, G!\n옛 기억이 나는군|Ah, that takes me back…|Эх, вспомнились былые дни…|À, nhớ những ngày xưa quá…|찍… 찍찍…|Jadi teringat masa lalu\n내 능력을 보여주도록하G !!!|Time for my special-tea!!!|Мой коронный мышиный трюк!!!|Để ta trổ tài chuột đầu bếp!!!|찌이이익!!!|Lihat kehebatan G!!!\n죄송합니다~|Pardon me!|Извините!|Xin lỗi nhé!|찍찍~!|Permisi, maaf~\n왼쪽부터 박자에 맞춰 번갈아!|Alternate on the beat. Left first!|В такт! Сначала влево!|Theo nhịp, trái trước nhé!|← 찍! → 찍!|Mulai kiri, lalu bergantian sesuai irama!\n헛디뎠G!|A slip of the paw!|Лапки подвели!|Trượt chân rồi!|찍…?!|G tersandung!\n잘 걸었G!|Bon appétit!|Браво, шеф!|Giỏi lắm, bếp trưởng!|찍찍!! ♪|Langkah mantap, G!\n셰프 G|Chef G|Шеф G|Đầu bếp G|찍 G|Koki G\n번역 보기|See translation|Перевести|Xem bản dịch|찍? 🐭|Lihat terjemahan\n원문 보기|See original|Показать оригинал|Xem bản gốc|찍!|Lihat asli\n번역 중…|Translating…|Перевод…|Đang dịch…|찍…|Menerjemahkan…\n번역을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.|Translation unavailable. Try again later.|Не удалось перевести. Попробуйте позже.|Không thể dịch. Vui lòng thử lại sau.|찍…!|Terjemahan gagal. Coba lagi nanti.\n선택한 언어와 같아요.|Already in your language.|Уже на вашем языке.|Đã ở ngôn ngữ của bạn.|찍!|Sudah dalam bahasa pilihanmu.\n플레이 통계|Gameplay stats|Статистика игры|Thống kê chơi|🐭 📊|Statistik permainan\n게임 개선을 위해 임의의 브라우저 ID로 기기 유형, 플레이 시간과 게임 내 진행을 30일간 집계해요. 꺼도 게임과 랭킹을 이용할 수 있어요.|A random browser ID links device type, active time and progress for 30 days to improve the game. Turning this off won’t affect play or rankings.|Для улучшения игры мы учитываем тип устройства, время и прогресс по случайному ID браузера за 30 дней. Отключение не мешает игре и рейтингу.|Để cải thiện trò chơi, loại thiết bị, thời gian chơi và tiến độ được ghi theo mã trình duyệt ngẫu nhiên trong 30 ngày. Tắt vẫn chơi và xếp hạng được.|플레이 시간과 진행을 임의 ID로 30일간 집계해요. 꺼도 게임과 랭킹 이용 가능!|Untuk meningkatkan gim, jenis perangkat, waktu aktif, dan progres dicatat dengan ID peramban acak selama 30 hari. Menonaktifkannya tidak memengaruhi permainan atau peringkat.".trim().split('\n')){
+for(const line of "멈출 수 없G|Can’t Stop G|Не тормози, G!|Chạy đi, G!|찍..! 찍찍!!|G Tak Bisa Berhenti!\n언어 설정|Language|Язык|Ngôn ngữ|🐭|Bahasa\n최고 기록|Best|Рекорд|Kỷ lục|찍!|Rekor\n달리기 시작|Run!|Бежать!|Chạy thôi!|찍 찍 !!|Mulai lari\n또는|or|или|hoặc|·|atau\n이동|Move|Движение|Di chuyển|찍|Geser\n← + → 동시 패링|← + → Parry|← + → Парировать|← + → Đỡ đòn|← + → 찍찍!|← + → Tangkis\n좌우 터치로 이동 · 양쪽 동시 터치로 패링!|Tap left or right to move · Both to parry|Касайся краёв, чтобы бежать вбок. Оба сразу — блок!|Chạm trái/phải để né · Chạm cả hai để đỡ|← 찍 · 찍 →   ← + → 찍찍!!|Ketuk kiri/kanan untuk geser · Keduanya untuk menangkis!\n건너뛰기|Skip|Пропустить|Bỏ qua|찍!|Lewati\n심장박동|Heartbeat|Сердцебиение|Nhịp tim|찍찍|Detak jantung\n밟혔G!|Oh, rats!|Допищался!|Bẹp dí rồi!|찍…!|Keinjak, G!\n혔G!|Oh, rats!|Допищался!|Bẹp dí rồi!|찍…!|Keinjak, G!\n도달 기록|Distance|Дистанция|Quãng đường|찍|Jarak\nTIP|TIP|СОВЕТ|MẸO|찍|TIPS\n다시 달리기|Run again|Ещё раз|Chạy lại|찍찍!!|Lari lagi\n처음으로|Main menu|В меню|Về menu|찍…|Beranda\n랭킹 등록 · 보기|Scores & ranks|Мой рейтинг|Xếp hạng|🏆 찍!|Kirim skor · Peringkat\n피드백 남기기|Give feedback|Оставить отзыв|Góp ý|💬 찍찍!|Beri masukan\n랭킹|Ranks|Рейтинг|Xếp hạng|찍!|Peringkat\n랭킹 TOP 10|Top 10|Топ-10|Top 10|🏆 10 찍!|10 Besar\n피드백|Feedback|Отзывы|Góp ý|💬 찍찍|Masukan\n소리 끄기|Mute|Выключить звук|Tắt âm|🔇 찍|Matikan suara\n소리 켜기|Unmute|Включить звук|Bật âm|🔊 찍|Nyalakan suara\n소리 (M)|Sound (M)|Звук (M)|Âm thanh (M)|♪ (M)|Suara (M)\n전체 화면|Fullscreen|На весь экран|Toàn màn hình|↗ 찍|Layar penuh\n전체 화면 (F)|Fullscreen (F)|На весь экран (F)|Toàn màn hình (F)|↗ (F)|Layar penuh (F)\n3D 화면을 열 수 없어요. 하드웨어 가속을 켠 Chrome 또는 Edge에서 열어 주세요.|Can’t load 3D. Enable hardware acceleration in Chrome or Edge.|Не удалось запустить 3D. Включите аппаратное ускорение в Chrome или Edge.|Không thể mở 3D. Hãy bật tăng tốc phần cứng trong Chrome hoặc Edge.|⚠ 찍… 찍찍!|Tampilan 3D gagal dimuat. Buka di Chrome atau Edge dengan akselerasi perangkat keras aktif.\n쥐도 새도 모르게? 난 찍 소리 나는데!|It’s a rat race. I’m the rat.|Тише едешь — мыши обгонят!|Chuột rút? Tôi là chuột chạy!|찍..! 찍 찍 찍 !!|Tikus kecil, nyali segede KRL!\n◀  출입문  ▶|◀ DOORS ▶|◀ ДВЕРИ ▶|◀ CỬA ▶|◀ 찍 ▶|◀  PINTU  ▶\n▣   G 선    ·    막 차   23:59|▣ LINE G · LAST TRAIN 23:59|▣ ЛИНИЯ G · ПОСЛЕДНИЙ 23:59|▣ TUYẾN G · CHUYẾN CUỐI 23:59|▣ 찍 · 찍찍 23:59|▣   Jalur G   ·   Terakhir 23:59\nG  노선도|LINE G MAP|СХЕМА ЛИНИИ G|SƠ ĐỒ TUYẾN G|찍 찍찍|Rute G\nG   ·   다음 칸|G · NEXT CAR|G · СЛЕД. ВАГОН|G · TOA TIẾP THEO|찍 · 찍찍|G  ·  Gerbong berikut\nG    중앙역    G|G   CENTRAL   G|G   ЦЕНТРАЛЬНАЯ   G|G   GA TRUNG TÂM   G|찍   찍찍   찍|G    Stasiun Pusat    G\n1호선|Line 1|Линия 1|Tuyến 1|1 찍|Jalur 1\n셔플왕|Shuffle King|Король шаффла|Vua nhảy|찍찍|Raja Shuffle\n두 번 꺾어 옆줄로!|Two feints, then a slide!|Два финта и рывок вбок!|Đảo hai lần rồi lướt ngang!|찍! 찍! ↔|Belok dua kali ke jalur sebelah!\n등산대장|Peak Stomper|Альпинист|Trùm leo núi|찍…찍|Ketua Pendaki\n뛰어올라 두 발 착지!|Jumps and stomps with both feet!|Прыжок и удар обеими ногами!|Nhảy lên rồi giậm cả hai chân!|↑ 찍 ↓ 찍!|Awas, mendarat dengan dua kaki!\n캐리어 폭주족|Baggage Bandit|Лихач с багажом|Quái xế va li|찍찍찍|Pembalap Koper\n가방부터 피하세요!|Dodge the bag first!|Сначала обойди чемодан!|Né va li trước!|🧳 찍!|Hindari kopernya dulu!\n황금대왕|Golden King|Золотой царь|Vua vàng|찍!!|Raja Emas\n지팡이 먼저, 다음은 발!|Cane first, then boots!|Сначала трость, потом сапог!|Gậy trước, chân sau!|찍… 찍!!|Tongkat dulu, lalu kaki!\n중앙역 · 오른쪽 문 열림|Central · Doors right|Центральная · Двери справа|Ga Trung Tâm · Cửa bên phải|찍찍 → 찍!|Stasiun Pusat · Pintu kanan\n중앙역 · 왼쪽 문 열림|Central · Doors left|Центральная · Двери слева|Ga Trung Tâm · Cửa bên trái|찍찍 ← 찍!|Stasiun Pusat · Pintu kiri\n나.. G.. 약을 먹었다..|I’m G. I took a pill…|Я мышь по имени G. Проглотил таблетку…|Tôi là chuột G… vừa nuốt một viên thuốc…|찍… 찍… 찍찍…|Aku.. G.. menelan pil..\n심장 박동이 느려지면 죽는 약..!|If my heart slows down, I’m toast!|Пульс упадёт — мне конец!|Tim đập chậm là tôi toi!|찍찍… 찍… 찍?!|Kalau detak jantungku melambat, aku mati..!\n그래서.. 나..|So I…|Поэтому я…|Thế nên tôi…|찍… 찍…|Jadi.. aku..\n달린다.. !!!!!|RUN FOR MY LIFE!!!|БЕГУ-У-У!!!|CHẠY HẾT TỐC!!!|찌이이익!!!|LARIIII!!!!!\n둠칫G!  +3|On beat! +3|В ритм! +3|Đúng nhịp! +3|찍찍! +3|Asyik, G! +3\n아직이G!|Missed!|Мимо!|Trượt rồi!|찍…!|Belum, G!\n주먹G!|Paw punch!|Удар лапой!|Đấm!|찍찍!|Pukul, G!\n패링!|Parry!|Блок!|Đỡ đòn!|찍!|Tertangkis!\n폭주 종료|Laser off|Луч погас|Hết laser|찍…|Laser habis\n아슬아슬!|By a whisker!|На волосок!|Suýt nữa!|찍…!|Nyaris!\n레이저|Laser|Луч|Laser|찍!|Laser\n심박|Pulse|Пульс|Tim|찍|Nadi\nMAX|MAX|МАКС|MAX|찍!|MAKS\n양쪽 터치!|Tap both sides!|Нажми с двух сторон!|Chạm cả hai bên!|← 찍! →|Ketuk keduanya!\n← + →  주먹G!|← + → Punch!|← + → Удар!|← + → Đấm!|← + → 찍찍!|← + → Pukul!\n← + →  패링!|← + → Parry!|← + → Блок!|← + → Đỡ!|← + → 찍!|← + → Tangkis!\n아이템 보관 중G!|Item saved!|В запасе!|Đã cất đồ!|찍찍!|Item disimpan, G!\n칙…|Click…|Чирк…|Tách…|찍…|Cekrek…\n치이익!|Fssst!|Пш-ш-ш!|Xèooo!|찌이익!|Sssst!\n후우…|Phew…|Фу-ух…|Phù…|찍…|Fuuuh…\n콜록콜록!|Cough, cough!|Кхе-кхе!|Khụ khụ!|찍! 찍!|Uhuk uhuk!\n콜록!|Cough!|Кхе!|Khụ!|찍!|Uhuk!\n다시 달려!|Back to the race!|Снова в путь!|Chạy tiếp!|찍찍!|Lari lagi!\n요정G~|Fairy G~|Фея G~|Tiên G ơi~|찍찍~♡|Peri G~\n발은 통과!  몸통 조심!|Fly over feet. Dodge torsos!|Выше ног! Облетай людей!|Bay qua chân, né thân người!|↑ 찍! ↔ 찍찍!|Lewati kaki! Awas badannya!\n♡ 큐티 요정봉|♡ Fairy wand|♡ Палочка феи|♡ Đũa tiên|♡ 찍찍|♡ Tongkat peri\n착지!|Touchdown!|Посадка!|Hạ cánh!|찍!|Mendarat!\n둠칫둠칫 헤드폰|Bass headphones|Наушники с басом|Tai nghe cực bốc|찍♪ 찍♪|Headphone disko\n천년산삼|Ancient ginseng|Древний женьшень|Sâm nghìn năm|찍…찍|Ginseng seribu tahun\n무면허 캐리어|Unlicensed luggage|Чемодан без прав|Va li không bằng lái|찍찍찍|Koper tanpa SIM\n절대권력의 금관|Crown of command|Царская корона|Vương miện tối cao|찍!!|Mahkota mutlak\n둠칫.. 둠칫..|Boom… boom…|Бум… бум…|Bùm… bùm…|찍… 찍…|Dug.. dug..\n리듬을 타는 거G !!!|DROP THE BEAT!!!|МЫШЬ В РИТМЕ!!!|QUẨY LÊN NÀO!!!|찍! 찍찍!!|Ikuti iramanya, G!!!\nG..G..|G… G…|G… G…|G… G…|찍… 찍…|G..G..\nFKN EG !!|FKN EG !!|FKN EG !!|FKN EG !!|찍찍 찍!!|FKN EG !!\n시동 걸어..|Start the engine…|Заводи…|Nổ máy…|찍…|Nyalakan mesin..\n풀악셀이G !!!|FULL SQUEAK AHEAD!|ГАЗ В ПОЛ!!!|HẾT GA!!!|찌이이익!!|Gaspol, G!!!\n영역 전개...|My domain…|Мои владения…|Lãnh địa của ta…|찍… 찍…|Perluasan wilayah...\nG.. SPOT.. !!!|G.. SPOT.. !!!|G.. SPOT.. !!!|G.. SPOT.. !!!|찍… 찍찍… !!!|G.. SPOT.. !!!\n박살났G!|Busted!|Вдребезги!|Vỡ tan!|찍…!|Hancur, G!\n맨발이G!|Back on paws!|Снова на лапах!|Lại chạy bộ!|찍찍!|Nyeker, G!\n박자에 맞춰 이동!|Move to the beat!|Двигайся в такт!|Né theo nhịp!|♪ 찍 찍!|Geser sesuai irama!\n패링으로 주먹질!|Parry to punch!|Блок и удар!|Đỡ để đấm!|찍! 찍!!|Tangkis untuk memukul!\n2배속 · 3회 보호|2× speed · 3 hits|Скорость ×2 · 3 удара|Tốc độ ×2 · Đỡ 3 lần|×2 찍 · 3 찍|2× cepat · Tahan 3 benturan\n길을 열어라G!|Make way!|Дорогу царю!|Mau nhường đường!|찍찍찍!!|Beri jalan untuk G!\n바퀴 날아갔G!|Lost a wheel!|Колесо отлетело!|Rơi bánh rồi!|찍…!|Rodanya copot, G!\n한 번 남았G!|One hit left!|Ещё один удар!|Còn một lần!|1 찍!|Tinggal sekali, G!\n쾅!|THUMP!|ТУК!|THỊCH!|찍!|DUG!\n쾅! 쾅!|THUMP! THUMP!|ТУК! ТУК!|THỊCH! THỊCH!|찍! 찍!|DUG! DUG!\n쾅! 쾅! 쾅!|THUMP! THUMP! THUMP!|ТУК! ТУК! ТУК!|THỊCH! THỊCH! THỊCH!|찍! 찍! 찍!|DUG! DUG! DUG!\n심박 MAX|MAX PULSE|ПУЛЬС НА ПРЕДЕЛЕ|TIM ĐẬP CỰC ĐẠI|찍찍 찍!!!|Nadi MAKS\n찌이이이이이익!!!|SQUEEEEEAK!!!|ПИ-И-И-И!!!|CHÍÍÍÍT!!!|찌이이이이이익!!!|CIIIIIIIT!!!\n발을 피해 달려!|Dodge those feet!|Берегись ног!|Né chân đi!|찍! 찍찍!!|Lari, hindari kaki!\n최고 기록 경신!|New personal best!|Новый рекорд!|Kỷ lục mới!|찍! 찍찍!!|Rekor baru!\n이번 도전 기록|This run|Результат забега|Lượt này|찍…|Hasil lari\n{0}칸|Car {0}|Вагон {0}|Toa {0}|{0} 찍|Gerbong {0}\n{0}칸 진입!|Car {0}!|Вагон {0}!|Toa {0}!|{0} 찍!|Masuk gerbong {0}!\n{0}초|{0}s|{0} с|{0} giây|{0}″|{0} dtk\n패링 {0}회  ·  아슬아슬 {1}회  ·  폭주 {2}회|Parries {0} · Dodges {1} · Lasers {2}|Блоки {0} · Увороты {1} · Лучи {2}|Đỡ {0} · Né sát {1} · Laser {2}|찍 {0} · 찍찍 {1} · 찌익 {2}|Tangkis {0} · Nyaris {1} · Laser {2}\n패링으로 아이템을 획득하세요!|Parry to get items!|Отбивай удары, чтобы получить предметы!|Đỡ đòn để nhận vật phẩm!|찍찍! → 🎁|Tangkis untuk dapat item, G!\n케이크는 진짜에요 ! 믿어야G!|The cheesecake is real. I checked with my teeth.|Сыр бесплатный! А где тут мышеловка?|Có bánh thật mà! Chuột đã nếm thử rồi!|찍… 🧀… 찍!|Kuenya asli! Percaya deh, G!\n찍..찍찍G !|I paid the fare. Why am I still in the rat race?|Я не заяц! Я мышь. Билет нужен?|Chuột máy tính cần nhấp đúp. Chuột này cần đỡ đòn!|찍.. 찍찍 찍 !|Cit.. cit cit, G!\n꼬리칸까지 가야 진짜 꼬리표를 떼G!|I asked for a mouse pad. They gave me a train ticket.|Мышка за кошку, кошка за… Стоп, а кто за мной?!|Chuột nhà người ta sa chĩnh gạo. Tôi sa vào toa tàu!|찍? 찍찍… 찍!!!|Ke gerbong ekor? Ekor G sudah duluan!\n무임승차 아니G. 발로 찍고 탔G!|I’m a wireless mouse. Why am I on rails?|Ехал за сыром. Мышь проехала, сыр остался.|Mèo đuổi chuột? Hôm nay cả toa đuổi tôi!|찍 찍… 찍찍?!|G bukan penumpang gelap. Tap pakai kaki!\n빌런을 패링하면 반반이G! 전용템 아니면 꽝!|Parry a villain for a 50% shot at their special item.|Блокируй злодея. Шанс получить его предмет — 50%.|Đỡ đòn của trùm có 50% cơ hội nhận đồ riêng!|찍! 50% 🎁|Tangkis bos, peluang item khususnya 50%, G!\n발이 닿기 직전에 피할수록 심박이 더 오르G!|The closer the dodge, the bigger the pulse boost.|Чем позже увернёшься, тем сильнее забьётся сердце.|Né càng sát lúc bị giẫm, tim càng đập nhanh!|찍… 찍! ♥↑|Makin mepet menghindar, makin kencang nadi G!\n심박 MAX! 레이저는 내가 달리는 줄로 나가G!|Full pulse fires a laser down your lane!|При полном пульсе луч бьёт по твоей дорожке!|Tim đầy thì laser bắn dọc làn đang chạy!|♥↑ 찌이익!!|Nadi MAKS! Laser mengikuti jalur G!\n패링을 헛치면 잠깐 발이 묶이G!|Miss a parry and your paws lock up briefly.|Промахнулся с блоком? Лапы на миг застыли.|Đỡ hụt là chân bị khựng một nhịp!|찍… 찍?!|Salah tangkis, G tak bisa geser sesaat!\n캐리어는 세 번 맞으면 박살나G!|Your suitcase breaks on the third hit.|Чемодан сломается от третьего удара.|Va li vỡ sau ba lần va chạm!|🧳 3 찍!|Koper G hancur setelah 3 benturan!\n황금대왕의 지팡이도 패링할 수 있G!|You can even parry the Golden King’s cane!|Можно отбить даже трость Золотого царя!|Đỡ được cả gậy của Vua vàng đấy!|찍! 찍찍!!|Tongkat Raja Emas juga bisa ditangkis, G!\n앉은 승객이 발을 당기면 곧 뻗는 거G!|When a seated rider pulls back a foot, a kick is coming!|Пассажир поджал ноги? Сейчас вытянет!|Khách ngồi vừa co chân? Sắp duỗi ra đấy!|찍… 찍!!|Kaki ditarik? Sebentar lagi selonjoran, G!\n역에선 옆문도 조심해야G! 승객이 가로로 지나가요.|At stops, watch for people crossing from the doors.|На станциях пассажиры идут поперёк вагона!|Tới ga nhớ coi chừng người băng ngang cửa!|↔ 찍찍!|Awas pintu samping, G! Penumpang menyeberang di stasiun.\n요정G도 서 있는 승객의 몸통은 피해야G!|Even a fairy mouse has to dodge torsos!|Даже мышке с крыльями нужно облетать людей!|Chuột tiên vẫn phải né người đứng!|↑ 찍! ↔ 찍찍!|Peri G tetap harus menghindari badan penumpang!\n멈춘 승객의 발도 피해야G!|Frozen feet can still flatten you!|Даже неподвижный ботинок опасен!|Chân đứng yên vẫn có thể làm bạn bẹp dí!|찍… 찍찍!!|Kaki yang diam juga berbahaya, G!\n좌우 동시 터치G!|Tap both sides at once!|Коснись обоих краёв сразу!|Chạm cả hai bên cùng lúc!|← 찍찍! →|Ketuk dua sisi, G!\n동시에 누르는 거G!|Press both at once!|Нажми обе сразу!|Nhấn cả hai cùng lúc!|찍찍!|Tekan bersamaan, G!\n랭킹과 피드백|Rankings and feedback|Рейтинг и отзывы|Xếp hạng và góp ý|🏆 💬|Peringkat dan masukan\n닫기|Close|Закрыть|Đóng|×|Tutup\n공지|News|Важно|Tin mới|📣|Info\n아이템 아이디어 받습니다|Got an item idea? Share it here!|Предлагайте идеи для предметов!|Bạn muốn có vật phẩm gì? Góp ý nhé!|찍… 🎁? 찍찍!!|Punya ide item baru? Tulis di sini!\n닉네임·기록 공개|Public name & score|Имя и счёт видны всем|Tên và điểm công khai|🌐 찍찍!|Nama dan skor akan tampil\n닉네임|Nickname|Ник|Biệt danh|찍|Nama\n닉네임 2~10자|Name, 2–10 characters|Ник, 2–10 знаков|Tên, 2–10 ký tự|찍 2–10|Nama 2–10 karakter\n기록 등록|Submit|Записать|Gửi điểm|찍!|Kirim skor\n문자와 숫자만 가능해요. 이 브라우저의 최고 기록만 남아요.|Letters and digits only. Only your best run in this browser counts.|Только буквы и цифры. Учитывается лучший результат в этом браузере.|Chỉ dùng chữ và số. Chỉ lưu kỷ lục trên trình duyệt này.|찍… 찍 찍! 🏆|Hanya huruf dan angka. Hanya skor terbaik di peramban ini yang disimpan.\n모두에게 익명으로 공개돼요. 욕설과 개인정보는 적지 마세요.|Public and anonymous. No profanity or personal details.|Отзыв виден всем, без имени. Без ругани и личных данных.|Góp ý ẩn danh, ai cũng đọc được. Đừng viết lời tục hoặc thông tin cá nhân.|🌐 찍찍! 🚫 🤬|Masukan tampil anonim untuk umum. Jangan tulis kata kasar atau data pribadi.\n어떤 점이 좋았나요? 아쉬운 점도 알려주세요.|What did you like? What could be better?|Что понравилось? Что стоит улучшить?|Bạn thích gì? Có gì cần cải thiện?|찍…? 찍찍?!|Apa yang kamu suka? Apa yang perlu diperbaiki?\n공개로 남기기|Post publicly|Опубликовать|Đăng công khai|🌐 찍!!|Kirim ke publik\n새로고침|Refresh|Обновить|Tải lại|↻ 찍|Muat ulang\n이전 피드백 더 보기|Older posts|Ещё отзывы|Xem thêm góp ý|↓ 찍찍|Lihat masukan sebelumnya\n내 랭킹 기록 삭제|Remove my score|Удалить мой результат|Xóa điểm của tôi|🗑 🏆 찍|Hapus skor saya\n문자와 숫자로 닉네임을 2~10자 입력해 주세요.|Use 2–10 letters or digits.|Введите от 2 до 10 букв или цифр.|Dùng từ 2 đến 10 chữ cái hoặc chữ số.|2–10 찍!|Masukkan nama berisi 2–10 huruf atau angka.\n욕설이나 부적절한 표현을 빼고 다시 입력해 주세요.|Please remove offensive language and try again.|Уберите грубые выражения и попробуйте снова.|Hãy bỏ từ ngữ không phù hợp rồi thử lại.|🚫 찍찍!!|Hapus kata kasar atau ungkapan yang tidak pantas.\n2~240자로 작성해 주세요. 링크, 연락처, 일부 특수문자는 사용할 수 없어요.|Use 2–240 characters. No links, contact info or unsupported symbols.|От 2 до 240 знаков. Без ссылок, контактов и особых символов.|Viết 2–240 ký tự. Tránh liên kết, thông tin liên hệ và ký tự đặc biệt.|2–240 찍…!|Gunakan 2–240 karakter, tanpa tautan, kontak, atau simbol tertentu.\n사용 중인 닉네임이에요. 다른 이름을 입력해 주세요.|Name taken. Try another.|Ник занят. Выберите другой.|Tên đã có người dùng. Hãy chọn tên khác.|찍?! 찍찍…|Nama sudah dipakai. Pilih nama lain.\n잠시 후 다시 시도해 주세요.|Please try again shortly.|Попробуйте чуть позже.|Hãy thử lại sau.|찍… 찍…|Coba lagi sebentar lagi.\n같은 글은 5분 뒤에, 새 글은 45초 뒤에 남길 수 있어요.|Wait 45 seconds between posts or 5 minutes to repeat one.|Новый отзыв через 45 секунд, повторный — через 5 минут.|Chờ 45 giây để đăng bài mới, 5 phút để đăng lại.|⏳ 찍 45″ · 찍찍 5′|Tunggu 5 menit untuk pesan yang sama atau 45 detik untuk pesan baru.\n등록 시간이 지났어요. 다음 판에서 다시 도전해 주세요.|Time’s up. Submit after your next run.|Время вышло. Попробуйте после следующего забега.|Hết thời gian gửi điểm. Hãy thử ở lượt sau.|찍… ⏳|Waktu habis. Coba lagi di permainan berikutnya.\n기록을 확인할 수 없어요. 다음 판에서 다시 도전해 주세요.|Couldn’t verify this run. Try again next run.|Не удалось проверить результат. Попробуйте в следующем забеге.|Không xác minh được điểm. Hãy thử ở lượt sau.|찍… 🏆?|Skor tidak bisa diverifikasi. Coba lagi di permainan berikutnya.\n연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.|Connection lost. Please try again.|Нет связи. Попробуйте ещё раз.|Mất kết nối. Hãy thử lại.|⚠ 찍…|Koneksi bermasalah. Coba lagi nanti.\n온라인 게임에서 이용할 수 있어요.|Available in the online game.|Доступно в онлайн-версии.|Có trong phiên bản trực tuyến.|🌐 찍…|Hanya tersedia saat bermain daring.\n이 브라우저에서 작성한 글만 지울 수 있어요.|You can only remove posts made in this browser.|Можно удалить только свои отзывы из этого браузера.|Chỉ xóa được bài đã đăng từ trình duyệt này.|🚫 찍!|Hanya bisa dihapus dari peramban yang dipakai untuk menulisnya.\n기록 등록과 글쓰기는 브라우저 저장 공간을 허용해야 해요.|Allow browser storage to submit scores or feedback.|Разрешите хранение данных в браузере для записи результатов и отзывов.|Cho phép trình duyệt lưu dữ liệu để gửi điểm hoặc góp ý.|⚠ 찍찍…|Izinkan penyimpanan peramban untuk mengirim skor dan masukan.\n내 기록|You|Вы|Bạn|🐭|Rekor saya\n{0}위|#{0}|№{0}|#{0}|🏆{0}|Peringkat {0}\n{0} m 더!|{0} m to go!|Ещё {0} м!|Còn {0} m!|+{0} m 찍!|{0} m lagi!\n1위 돌파!|In the lead!|Лидер!|Dẫn đầu!|1 찍!!|Menyalip juara!\n내 순위|My rank|Моё место|Hạng của tôi|🐭|Peringkat saya\n내 기록 경신까지|Beat your best in|До рекорда|Để phá kỷ lục|찍…|Menuju rekor pribadi\n{0} m만 더!|{0} m more!|Ещё {0} м!|Thêm {0} m!|+{0} m 찍!|Tinggal {0} m!\n1위 기록 돌파!|You beat the top score!|Лучший результат побит!|Bạn đã phá kỷ lục số 1!|🏆 1 찍찍!|Rekor juara terlewati!\n이미 더 높거나 같은 기록이 등록돼 있어요.|Your saved score is at least this high.|Уже есть такой же или лучший результат.|Bạn đã có điểm bằng hoặc cao hơn.|찍… 🏆|Sudah ada skor yang sama atau lebih tinggi.\n아직 등록된 기록이 없어요. 첫 1위에 도전해 보세요!|No scores yet. Take the first spot!|Результатов пока нет. Займите первое место!|Chưa có điểm nào. Hãy giành hạng nhất!|🏆… 찍?|Belum ada skor. Jadilah yang pertama!\n내 글|You|Вы|Bạn|🐭|Tulisan saya\n익명|Anonymous|Аноним|Ẩn danh|찍|Anonim\n삭제|Delete|Удалить|Xóa|🗑|Hapus\n이 피드백을 삭제할까요?|Delete this post?|Удалить отзыв?|Xóa góp ý này?|🗑 💬 찍?|Hapus masukan ini?\n피드백을 삭제했어요.|Post deleted.|Отзыв удалён.|Đã xóa góp ý.|🗑 찍!|Masukan dihapus.\n첫 피드백을 기다리고 있어요!|Be the first to leave feedback!|Оставьте первый отзыв!|Hãy là người góp ý đầu tiên!|찍… 찍?|Jadilah yang pertama memberi masukan!\n잠시만요…|Loading…|Загрузка…|Đang tải…|찍…|Sebentar…\n전체 순위 · 거리순|Farthest runs|Рейтинг по дистанции|Xếp hạng theo quãng đường|🏆 찍찍|Peringkat · Jarak\n모두의 피드백|Public feedback|Все отзывы|Góp ý công khai|💬 찍찍찍|Masukan pemain\n이번 기록|This run|Забег|Lượt này|찍|Skor ini\n게임이 끝나면 피드백을 남길 수 있어요.|Leave feedback after a run.|Оставьте отзыв после забега.|Bạn có thể góp ý sau khi chạy xong.|찍… → 💬|Kamu bisa menulis masukan setelah permainan berakhir.\n이 브라우저의 공개 랭킹 기록을 삭제할까요? 기기 최고 기록은 남아요.|Remove this browser’s public score? Your local best will stay.|Удалить результат из рейтинга? Рекорд на устройстве останется.|Xóa điểm công khai của trình duyệt này? Kỷ lục trên máy vẫn còn.|🗑 🌐 🏆 찍?|Hapus skor publik dari peramban ini? Rekor lokal tetap ada.\n랭킹 기록을 삭제했어요.|Score removed.|Результат удалён.|Đã xóa điểm.|🗑 🏆 찍!|Skor dihapus.\nTOP 10 진입! {0}위에 올랐어요.|Top 10! You’re #{0}!|Вы в топ-10! Место №{0}!|Vào top 10! Bạn đứng hạng {0}!|🏆 10! {0} 찍!!|Masuk 10 besar! Peringkat {0}.\n기록을 등록했어요. 현재 {0}위예요.|Score saved. Rank #{0}.|Записано. Ваше место — {0}.|Đã lưu. Bạn đứng hạng {0}.|🏆 {0} 찍!|Skor terkirim. Peringkat {0}.\n기존 최고 기록을 유지했어요.|Your best score stands.|Ваш рекорд сохранён.|Kỷ lục cũ vẫn được giữ.|🏆 찍…|Rekor sebelumnya tetap tersimpan.\n피드백이 공개됐어요. 감사합니다!|Posted. Thank you!|Отзыв опубликован. Спасибо!|Đã đăng. Cảm ơn bạn!|🌐 찍! ♡|Masukan diterbitkan. Terima kasih!\n보통의 G가 아니G..|No ordinary mouseterpiece…|Я не простая мышь…|Ta đâu phải chuột thường…|찍..! 찍찍…|G bukan tikus biasa..\n하이브리드 심장|Hybrid Heart|Гибридное сердце|Tim lai|찍찍찍!|Jantung hibrida\nGG 리오레이비 !!|GG RIO RAY BEE!!|GG РИО РЭЙ БИ!!|GG RIO RÂY BI!!|찍찍 찍찌이익!!|GG RIOREIVI!!\n부활했G!|Back in the rat race!|Снова в строю, пи-пи!|Chuột hồi sinh!|♥ 찍찌익!|G hidup lagi!\n부활 1회 충전G!|One extra life!|Ещё одна жизнь!|Thêm một mạng!|♥ +1 찍!|1 nyawa cadangan, G!\n옛 기억이 나는군|Ah, that takes me back…|Эх, вспомнились былые дни…|À, nhớ những ngày xưa quá…|찍… 찍찍…|Jadi teringat masa lalu\n내 능력을 보여주도록하G !!!|Time for my special-tea!!!|Мой коронный мышиный трюк!!!|Để ta trổ tài chuột đầu bếp!!!|찌이이익!!!|Lihat kehebatan G!!!\n죄송합니다~|Pardon me!|Извините!|Xin lỗi nhé!|찍찍~!|Permisi, maaf~\n왼쪽부터 박자에 맞춰 번갈아!|Alternate on the beat. Left first!|В такт! Сначала влево!|Theo nhịp, trái trước nhé!|← 찍! → 찍!|Mulai kiri, lalu bergantian sesuai irama!\n헛디뎠G!|A slip of the paw!|Лапки подвели!|Trượt chân rồi!|찍…?!|G tersandung!\n잘 걸었G!|Bon appétit!|Браво, шеф!|Giỏi lắm, bếp trưởng!|찍찍!! ♪|Langkah mantap, G!\n셰프 G|Chef G|Шеф G|Đầu bếp G|찍 G|Koki G\n번역 보기|See translation|Перевести|Xem bản dịch|찍? 🐭|Lihat terjemahan\n원문 보기|See original|Показать оригинал|Xem bản gốc|찍!|Lihat asli\n번역 중…|Translating…|Перевод…|Đang dịch…|찍…|Menerjemahkan…\n번역을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.|Translation unavailable. Try again later.|Не удалось перевести. Попробуйте позже.|Không thể dịch. Vui lòng thử lại sau.|찍…!|Terjemahan gagal. Coba lagi nanti.\n선택한 언어와 같아요.|Already in your language.|Уже на вашем языке.|Đã ở ngôn ngữ của bạn.|찍!|Sudah dalam bahasa pilihanmu.\n플레이 통계|Gameplay stats|Статистика игры|Thống kê chơi|🐭 📊|Statistik permainan\n게임 개선을 위해 임의의 브라우저 ID로 기기 유형, 플레이 시간과 게임 내 진행을 30일간 집계해요. 꺼도 게임과 랭킹을 이용할 수 있어요.|A random browser ID links device type, active time and progress for 30 days to improve the game. Turning this off won’t affect play or rankings.|Для улучшения игры мы учитываем тип устройства, время и прогресс по случайному ID браузера за 30 дней. Отключение не мешает игре и рейтингу.|Để cải thiện trò chơi, loại thiết bị, thời gian chơi và tiến độ được ghi theo mã trình duyệt ngẫu nhiên trong 30 ngày. Tắt vẫn chơi và xếp hạng được.|플레이 시간과 진행을 임의 ID로 30일간 집계해요. 꺼도 게임과 랭킹 이용 가능!|Untuk meningkatkan gim, jenis perangkat, waktu aktif, dan progres dicatat dengan ID peramban acak selama 30 hari. Menonaktifkannya tidak memengaruhi permainan atau peringkat.\n신고 및 차단|Report or block|Жалоба или блокировка|Báo cáo hoặc chặn|신고·차단 찍!|Laporkan atau blokir\n신고|Report|Пожаловаться|Báo cáo|신고 찍!|Laporkan\n신고 사유|Reason for reporting|Причина жалобы|Lý do báo cáo|왜 찍?|Alasan laporan\n해당 내용이 운영자에게 전달됩니다.|The moderator will receive this content.|Содержимое будет передано модератору.|Nội dung này sẽ được gửi đến quản trị viên.|운영자에게 찍!|Konten ini akan dikirim ke moderator.\n욕설·괴롭힘|Abuse or harassment|Оскорбления или травля|Lăng mạ hoặc quấy rối|욕설 찍|Pelecehan\n도배·광고|Spam or ads|Спам или реклама|Spam hoặc quảng cáo|도배 찍|Spam atau iklan\n개인정보 노출|Personal information|Личные данные|Thông tin cá nhân|개인정보 찍|Informasi pribadi\n기타 부적절한 내용|Other inappropriate content|Другое нарушение|Nội dung không phù hợp khác|기타 찍|Konten tidak pantas lainnya\n신고를 접수했습니다.|Report received.|Жалоба получена.|Đã nhận báo cáo.|접수 찍!|Laporan diterima.\n운영자가 검토할 예정입니다.|A moderator will review it.|Модератор проверит жалобу.|Quản trị viên sẽ xem xét.|검토 찍!|Moderator akan meninjaunya.\n작성자 차단|Block player|Заблокировать игрока|Chặn người chơi|차단 찍!|Blokir pemain\n차단|Block|Заблокировать|Chặn|차단 찍!|Blokir\n차단 목록|Blocked|Блокировки|Đã chặn|차단 목록 찍|Diblokir\n차단 해제|Unblock|Разблокировать|Bỏ chặn|해제 찍|Buka blokir\n이 기기에서 차단한 작성자입니다.|Players blocked on this device.|Заблокированные на этом устройстве игроки.|Người chơi bị chặn trên thiết bị này.|이 기기에서 찍!|Pemain yang diblokir di perangkat ini.\n차단한 작성자가 없습니다.|No blocked players.|Нет заблокированных игроков.|Chưa chặn ai.|없찍!|Belum ada pemain yang diblokir.\n이 작성자의 글과 순위가 숨겨집니다. 차단 목록에서 해제할 수 있어요.|Hide this player’s posts and ranking. You can unblock them later.|Скрыть записи и результат игрока. Блокировку можно снять.|Ẩn bài viết và xếp hạng. Bạn có thể bỏ chặn sau.|글과 순위를 숨겨찍!|Sembunyikan pesan dan peringkat pemain. Blokir bisa dibuka nanti.\n처리하지 못했어요|Request failed|Ошибка|Thao tác thất bại|실패 찍|Permintaan gagal\n잠시 후 다시 시도하세요.|Try again later.|Повторите позже.|Thử lại sau.|잠시 후 찍!|Coba lagi nanti.\n이미 변경된 항목입니다.|This entry has changed.|Запись уже изменилась.|Mục này đã thay đổi.|바뀌었찍!|Entri ini telah berubah.\n닫기|Close|Закрыть|Đóng|찍!|Tutup\n와사비G!|Wasa-BEAST!|ВасаБИ!|Wasabi G!|찍사비!|Wasabi G!\n쭈우욱!|Squeeeze!|Дави!|Bóp nào!|찌이익!|Penceeet!\n코가 뻥G!|Nose blast!|А-а-апчхи!|Cay xộc mũi!|찍취!|Hidung meledak!".trim().split('\n')){
 const row=line.split('|');translations.set(row[0],row);
 }
 let language='ko',languageIndex=0;
@@ -2069,21 +2085,22 @@ q.scale.setScalar(.153+.2*t+.017*sin(time*19+i));q.rotation.z=time*8+i;
 }
 const DROP_CHANCE=.30,CHEF_CHANCE=.03,HEART_CHANCE=.03,SMOKE_TIME=7;
 let smoking=false,smokeLeft=0,nextCough=0,dropD=0;
-const pickup=group(),roll=group(pickup),cig=group(head),lighter=group(cig),ember=group(cig,0,0,.174);
-const paper=new Parts().rod(0xd48432,0,0,.018,.012,.046,PI/2)
-.rod(0xffdf88,0,0,.041,.0124,.006,PI/2).rod(0xfffaed,0,0,.107,.012,.128,PI/2)
-.rod(0x504039,0,0,.172,.011,.006,PI/2);
-paper.mesh(cig);paper.mesh(roll,glow);roll.scale.setScalar(1.65);
+const pickup=group(),roll=group(pickup),tube=group(head),mist=group(head),paste=group(tube);
+const wasabi=new Parts().rod(0xf2f0ce,0,0,.021,.014,.042,PI/2)
+.rod(0x286731,0,0,.049,.034,.022,PI/2).rod(0x99dc38,0,0,.119,.039,.13,PI/2)
+.rod(0xfffbcb,0,0,.107,.040,.054,PI/2).rod(0x25551c,0,0,.139,.040,.010,PI/2)
+.rod(0x3b881f,0,0,.071,.040,.011,PI/2)
+.b(0xbeed4d,0,0,.187,.017,.086,.027).b(0x25551c,0,0,.201,.019,.092,.008);
+for(const sign of [-1,1]){
+wasabi.o(0x559714,sign*.04,0,.105,.004,.018,.018)
+.b(0xfffdc4,sign*.044,0,.105,.003,.004,.024,0,0,.1)
+.b(0xfffdc4,sign*.044,0,.105,.003,.024,.004);
+}
+wasabi.mesh(tube);wasabi.mesh(roll,glow);roll.scale.setScalar(1.42);
+new Parts().o(0xbaee40,0,0,-.024,.013,.014,.032).o(0x8acd18,0,.004,-.052,.02,.018,.017).mesh(paste,glow);
 const glint=aura(pickup,0,0,0,.73,0xffaf34);
 const pickupRing=addGeometry(pickup,new T.TorusGeometry(.207,.009,6,36),new T.MeshBasicMaterial({color:0xffcf61}),0,0,0);
-new Parts().b(0xb74a17,0,-.058,0,.043,.09,.055).b(0xffc46b,0,-.024,0,.045,.033,.059)
-.rod(0x392137,0,-.011,-.018,.012,.049,0,PI/2).mesh(lighter);
-const flame=group(lighter);
-new Parts().o(0xff7412,0,.022,0,.016,.038,.016).o(0xfff594,-.006,.013,0,.013,.025,.012).mesh(flame,glow);
-aura(flame,0,.019,0,.18,0xff9835);
-new Parts().rod(0xff4511,0,0,0,.0124,.009,PI/2).rod(0xffcd5c,0,0,.005,.009,.003,PI/2).mesh(ember,glow);
-aura(ember,0,0,0,.116,0xff491a);
-const vapors=Array.from({length:17},()=>aura(ember,0,0,0,.083,0xd8c9ff));
+const vapors=Array.from({length:22},(_,i)=>aura(mist,0,0,0,.085,i%3?0x96fb30:0xe5ff91));
 const sunset=texture(1024,512,(c,w,h)=>{
 let g=c.createLinearGradient(0,0,0,h);
 ['#130e2d','#391857','#ad396e','#ff884b','#2d1745','#140d26'].forEach((v,i)=>g.addColorStop(i*.2,v));
@@ -2105,7 +2122,7 @@ c.restore()
 const backdrop=plane(cam,mat(sunset,{fog:false}),0,0,-4,1,1);scene.add(cam);
 function clearSmoke(){pendingDrop=null;
 if(smokeLeft>0)resetCough();
-pickup.visible=cig.visible=backdrop.visible=smoking=false;smokeLeft=0;
+pickup.visible=tube.visible=mist.visible=backdrop.visible=smoking=false;smokeLeft=0;
 document.body.classList.remove('smoke')
 }
 const items=['smoke','wand'];
@@ -2132,6 +2149,7 @@ pickupKind=item;
 icons.forEach((o,i)=>o.visible=i===item);
 isWand=item==='wand';roll.visible=item==='smoke';pickupWand.visible=isWand;
 pickupRing.material.color.set(isWand?0xff9fff:0xffcf61);glint.material.color.set(isWand?0xff6be0:0xffaf34);
+if(roll.visible){pickupRing.material.color.set(0xb4fb54);glint.material.color.set(0x97ff42)}
 if(typeof item==='number'){pickupRing.material.color.set(tints[item]);glint.material.color.set(tints[item])}
 if(heartDrop.visible){pickupRing.material.color.set(0xffe9c2);glint.material.color.set(0xff174b)}
 if(toqueDrop.visible){pickupRing.material.color.set(0x80ffeb);glint.material.color.set(0x40ceff)}
@@ -2146,7 +2164,7 @@ if(isWand){pickupWand.rotation.z=-.62+.16*sin(time*6);pickupWand.rotation.y=.34*
 pickup.position.z=-gap;pickup.position.y=(flightLeft?1.13:.238)+.04*sin(time*12);
 glint.material.opacity=.56+.19*sin(time*14);
 roll.rotation.set(-.32,-PI/2+.48*cos(time*11),0,'ZXY');roll.rotation.z=.45;
-roll.position.set(0,0,-.143).applyQuaternion(roll.quaternion);
+roll.position.set(0,0,-.144).applyQuaternion(roll.quaternion);
 if(gap<-.12){pickup.visible=false;return}
 if(gap<.48&&Math.abs(x-pickup.position.x)<.26){
 pickup.visible=false;
@@ -2161,7 +2179,7 @@ if(item==='chef'){beginChef();return}
 if(item==='heart'){if(!heartReady&&!heartFilm)beginHeart();return}
 if(typeof item==='number'){beginRelic(item);return}
 if(item==='wand'){beginFairy();return}
-beginPower('smoke');hotScene.visible=false;backdrop.visible=cig.visible=true;
+beginPower('smoke');hotScene.visible=false;backdrop.visible=tube.visible=mist.visible=true;
 document.body.classList.add('smoke');grooveTick=0;grooveTime=ac?ac.currentTime+.015:0;
 toast=impact=noticeTime=0;music()
 }
@@ -2171,30 +2189,33 @@ const t=powerClock,grip=ease((t-.09)/.52),strike=ease((t-.62)/.38)*(1-ease((t-1.
 mouse.position.set(0,0,-2.75);mouse.rotation.y=0;mouse.scale.setScalar(1);
 ratPose(t);torso.rotation.x=-.111-.13*draw;
 head.rotation.set(.035+.092*strike-.113*draw,-.06,.045*sin(t*6));
-jaw.rotation.x=.2+.32*(1-grip);eyes.scale.y=1-.46*draw;
-cig.scale.set(1,1,.86);cig.position.set(-.003,-.061,.145+.29*(1-grip));cig.rotation.set(.113+.126*strike,-.2,0);
-lighter.visible=strike>0;lighter.position.set(0,-.041-.29*(1-strike),.18);
-flame.visible=t>1.284&&t<1.81;flame.scale.y=1+.18*sin(t*80);
-ember.visible=t>1.413;ember.scale.setScalar(1+.062*sin(t*16));
+const bite=ease((t-.84)/.24)*(1-ease((t-1.35)/.19)),burst=ease((t-1.45)/.13);
+jaw.rotation.x=.15+.42*bite+.24*burst;eyes.scale.y=1-.74*bite+.28*burst;
+const squeeze=1-.35*bite;
+tube.scale.set(squeeze,1-.2*bite,.95);
+tube.position.set(-.015-.072*(1-grip),-.06-.34*(1-grip)-.38*burst,.282-.064*grip+.08*burst);
+tube.rotation.set(.49-.23*bite,-.36-.68*burst,0);
+paste.visible=bite>.01;paste.scale.z=bite;
+tube.visible=t<1.79;mist.visible=t>=1.45;
+mist.position.set(0,-.017,.202);
 vapors.forEach((p,i)=>{
-let phase=(t-1.42-i*.083);
-p.visible=phase>0&&phase<1.12;
-if(p.visible){
-let n=phase/1.12;
-p.position.set(-.014*sin(phase*9+i*.23),.38*n,n*.09+.024*sin(n*10));
-p.scale.setScalar(.036+.185*n);p.material.opacity=.77*(1-n)
-}
+const phase=t-1.45-Math.floor(i/2)*.055;
+p.visible=phase>0&&phase<.72;
+if(!p.visible)return;
+const n=phase/.72,side=i%2?1:-1;
+p.position.set(side*(.012+.14*n)+.024*n*sin(i*71+n*7),.25*n*n-.048*n+.027*n*cos(i*5),.56*n);
+p.scale.setScalar(.036+.25*n);p.material.opacity=.89*(1-n)
 });
 let {upper,lower,paw}=limbs.find(v=>v.fore&&v.s<0);
-let tip=mouse.worldToLocal(lighter.localToWorld(new T.Vector3(-.018,-.064,0)));
-tip.lerp(paw.position,1-strike);
+let tip=mouse.worldToLocal(tube.localToWorld(new T.Vector3(-.032,-.016,.133)));
+tip.lerp(paw.position,1-grip*(1-burst));
 let elbow=new T.Vector3(-.115,.082,.123+.161*strike);
 segment(upper,-.078,.141,.074,...elbow.toArray());segment(lower,...elbow.toArray(),...tip.toArray());paw.position.copy(tip);
-if(t>=.95&&beatIndex===0||t>=1.28&&beatIndex===1){
+if(t>=.88&&beatIndex===0||t>=1.45&&beatIndex===1){
 beatIndex++;
 if(ac){
-let n=ac.currentTime;tone(n,'square',1182,.17,.049,488);hiss(n,.34,.068,4310);
-if(beatIndex===2){hiss(n+.026,.36,.51,1650);tone(n+.038,'sine',137,.42,.18,43)}
+let n=ac.currentTime;tone(n,'sine',beatIndex===1?270:780,.24,.21,beatIndex===1?1040:170);hiss(n,.28,.19,1700);
+if(beatIndex===2){hiss(n+.026,.51,.48,2650);tone(n+.038,'sine',137,.42,.18,43)}
 }
 }
 let narrow=clamp((1.6-ratio)/1.1),r=.76+.51*narrow+.061*(1-grip)+.103*draw;
@@ -2203,12 +2224,12 @@ cam.position.set(sin(a)*r,.245-.078*draw,-2.56+cos(a)*r);
 cam.lookAt(0,.139+.075*draw,-2.56);
 cam.fov=36+18*narrow;let bh=8*Math.tan(cam.fov*PI/360);
 backdrop.scale.set(Math.max(2,ratio)*bh,Math.max(1,ratio*.5)*bh,1);
-$('ultTitle').textContent=t<.95?'':t<1.28?tr('칙…'):t<2.05?tr('치이익!'):tr('후우…');
+$('ultTitle').textContent=t<.18?'':t<.88?tr('와사비G!'):t<1.48?tr('쭈우욱!'):tr('코가 뻥G!');
 $('ultTitle').style.fontSize='min(8vw,9vh)';$('ultTitle').style.marginBottom='0';
 if(t>2.63)finishSmoke()
 }
 function finishSmoke(){
-powerClock=0;smoking=cig.visible=backdrop.visible=stage.visible=false;
+powerClock=0;smoking=tube.visible=mist.visible=backdrop.visible=stage.visible=false;
 smokeLeft=SMOKE_TIME;nextCough=0;writeLabel('smokeStatus',tr('콜록콜록!')+'   '+fmt('{0}초','7.0'));document.body.classList.remove('power');
 scene.background.set(0x07383e);crowd.visible=true;for(let c of cars)c.g.visible=true;
 cleanInput();tick++;cam.position.set(x,.17,.045);cam.rotation.set(.014,0,0);cam.fov=79;
@@ -3553,7 +3574,7 @@ if(target!==detail){detail=target;setResolution();slowFrames=quickFrames=0;adapt
 }
 const puff=texture(128,128,c=>{
 let g=c.createRadialGradient(64,64,0,64,64,64);
-g.addColorStop(0,'#e2bcf366');g.addColorStop(1,'#cfbfff00');
+g.addColorStop(0,'#beef8366');g.addColorStop(1,'#76ee4100');
 c.fillStyle=g;c.fillRect(0,0,128,128)
 }).image;
 const simplified=new Map();
@@ -3881,7 +3902,7 @@ return null
 }
 function snapshot({top,me}){
 personal=me;
-rivals=top.map(({nick,meters},i)=>({place:i+1,meters,name:nick,mine:me?.nick===nick})).reverse();
+rivals=top.map(({nick,meters,place},i)=>({place:place||i+1,meters,name:nick,mine:me?.nick===nick})).reverse();
 lastMeter=-1;previous=null;
 }
 function track(m){
@@ -3910,6 +3931,76 @@ goal=label+fmt('{0} m만 더!',next.meters+1-meters)
 }else if(!posted&&rivals.length)goal=tr('1위 기록 돌파!');
 $('placing').textContent=[mine,goal].filter(Boolean).join('\n')
 }
+const sheet=node('div',null,'safetySheet'),box=node('section'),manage=node('button','','manageBlocks');
+sheet.hidden=true;sheet.append(box);modal.append(sheet);
+$('hubTitle').after(manage);
+let focusBefore=null,rev=0;
+function dismiss(){
+rev++;sheet.hidden=true;box.replaceChildren();
+for(const c of modal.children)if(c!==sheet)c.inert=false;
+if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
+focusBefore=null
+}
+function action(parent,label,fn,cls=''){
+const b=node('button',label,cls);b.type='button';b.onclick=fn;parent.append(b);return b
+}
+function panel(title,detail){
+if(sheet.hidden)focusBefore=document.activeElement;
+sheet.hidden=false;for(const c of modal.children)if(c!==sheet)c.inert=true;
+box.replaceChildren(node('strong',title),node('p',detail));
+const opts=node('div');box.append(opts);
+action(box,tr('닫기'),dismiss,'safetyCancel').focus({preventScroll:true});
+box.scrollTop=0;return opts
+}
+modal.addEventListener('cancel',e=>{if(!sheet.hidden){e.preventDefault();dismiss()}});
+async function safeRequest(path,payload,done){
+const n=++rev;
+for(const b of box.querySelectorAll('button:not(.safetyCancel)'))b.disabled=true;
+try{
+const res=await api(path,payload);
+if(n===rev)done(res)
+}catch(e){
+if(n===rev)panel(tr('처리하지 못했어요'),tr(e.message==='limit'?'잠시 후 다시 시도하세요.':e.message==='missing'?'이미 변경된 항목입니다.':errors[e.message]||errors.offline))
+}
+}
+manage.onclick=()=>{
+const opts=panel(tr('차단 목록'),tr('이 기기에서 차단한 작성자입니다.'));
+opts.append(node('p',tr('잠시만요…')));
+safeRequest('muted',{},({items})=>{
+opts.replaceChildren();
+if(!items.length)opts.append(node('p',tr('차단한 작성자가 없습니다.')));
+for(const row of items){
+const line=node('div',null,'hubLine');
+line.append(node('span',(row.kind==='score'?tr('랭킹'):tr('피드백'))+' '+row.label));
+action(line,tr('차단 해제'),()=>safeRequest('unmute',{id:row.id},()=>{dismiss();show(tab)}));
+opts.append(line)
+}
+})
+};
+function safety(parent,kind,item){
+const target={kind,id:item.id,stamp:item.stamp};
+const label=kind==='score'?item.nick:item.body.slice(0,70);
+action(parent,'•••',()=>{
+const opts=panel(tr('신고 및 차단'),label);
+action(opts,tr('신고'),()=>{
+const choices=panel(tr('신고 사유'),tr('해당 내용이 운영자에게 전달됩니다.'));
+for(const [reason,text] of [['abuse','욕설·괴롭힘'],['spam','도배·광고'],['private','개인정보 노출'],['other','기타 부적절한 내용']]){
+action(choices,tr(text),()=>safeRequest('flag',{...target,reason},()=>{
+const done=panel(tr('신고를 접수했습니다.'),tr('운영자가 검토할 예정입니다.'));
+action(done,tr('작성자 차단'),askMute)
+}))
+}
+});
+action(opts,tr('작성자 차단'),askMute)
+},'safetyMenu').setAttribute('aria-label',tr('신고 및 차단')+' · '+label);
+function askMute(){
+const opts=panel(tr('작성자 차단'),tr('이 작성자의 글과 순위가 숨겨집니다. 차단 목록에서 해제할 수 있어요.'));
+action(opts,tr('차단'),()=>safeRequest('mute',target,()=>{
+dismiss();sequence++;snapshot({top:[],me:personal});chase.hidden=true;
+if(state==='over')recap();show(tab)
+}),'safetyWarn')
+}
+}
 function board(data){
 const {top,me}=data;snapshot(data);if(state==='over')recap();list.replaceChildren();
 $('mine').hidden=!me;$('mine').textContent=me?tr('내 순위')+' '+fmt('{0}위',me.place)+' · '+me.nick+' · '+dist(me.meters):'';
@@ -3918,7 +4009,10 @@ if(me&&!$('nick').value)$('nick').value=me.nick;
 if(me&&me.meters>=meters&&state==='over')info(tr('이미 더 높거나 같은 기록이 등록돼 있어요.'));
 top.forEach(({nick,meters},i)=>{
 let row=node('div',null,'entry'+(me?.nick===nick?' self':''));
-row.append(node('b',String(i+1).padStart(2,'0')),node('span',nick),node('strong',dist(meters)));list.append(row)
+row.append(node('b',String(top[i].place||i+1).padStart(2,'0')),node('span',nick),node('strong',dist(meters)));
+if(nick!==me?.nick&&top[i].id)safety(row,'score',top[i]);
+else row.append(node('i'));
+list.append(row)
 });
 if(!top.length)list.append(node('div',tr('아직 등록된 기록이 없어요. 첫 1위에 도전해 보세요!'),'blank'))
 }
@@ -3932,7 +4026,7 @@ const del=node('button',tr('삭제'),'noteRemove');
 del.onclick=()=>{if(!confirm(tr('이 피드백을 삭제할까요?')))return;
 task(async valid=>{await api('erase',{id:item.id});if(valid()){article.remove();if(!list.childElementCount&&$('hubMore').hidden)comments({items:[],more:false});info(tr('피드백을 삭제했어요.'))}})};
 line.append(del)
-}
+}else safety(line,'note',item);
 const body=node('div',item.body,'noteBody'),btn=node('button',tr('번역 보기'),'translateNote');
 let translated,showing=false;
 btn.onclick=async()=>{
@@ -3962,6 +4056,7 @@ try{await fn(valid)}catch(e){if(valid())info(errorMsg(e),true)}
 finally{if(valid())lock(false)}
 }
 function show(which){
+manage.textContent=tr('차단 목록');
 epoch++;tab=which;lock(false);
 if(!modal.open)modal.showModal();
 $('tabTop').setAttribute('aria-pressed',String(tab==='board'));
@@ -3982,7 +4077,7 @@ $('topToggle').onclick=$('tabTop').onclick=$('endTop').onclick=()=>show('board')
 $('chatToggle').onclick=$('tabFeed').onclick=$('endFeed').onclick=()=>show('comments');
 $('hubReload').onclick=()=>show(tab);
 $('hubClose').onclick=()=>modal.close();
-modal.onclose=()=>{epoch++;lock(false);document.activeElement?.blur()};
+modal.onclose=()=>{dismiss();epoch++;lock(false);document.activeElement?.blur()};
 $('hubMore').onclick=()=>task(async valid=>{
 const data=await api('comments',{before:lastId});if(valid()){info();comments(data,true)}
 });
