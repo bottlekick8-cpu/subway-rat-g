@@ -3799,6 +3799,12 @@ function lockText(item){
 const n=unlockAt[item[0]];
 return copyFit(n+'칸 도달 시 해금','Reach car '+n,'Дойди до вагона '+n,'Đến toa '+n,n+' 찍!','Capai gerbong '+n)
 }
+function fitRequirement(item){
+const n=unlockAt[item[0]];
+if(n===1)return copyFit('기본 제공','Default','Базовый','Mặc định','찍!','Bawaan');
+if(!unlocked(item))return copyFit('최고','BEST','Рекорд','Kỷ lục','찍','Rekor')+' '+fmt('{0}칸',skinCar);
+return copyFit(n+'칸 도달 시 해금','Unlock at car '+n,'Открытие · вагон '+n,'Mở ở toa '+n,n+' 찍!','Buka di gerbong '+n)
+}
 function labelFit(item){
 const j=fits.indexOf(item),k=metros.indexOf(item);
 if(languageIndex===4)return ['찍!','찍찍!','찌익!','찍..찍!','찍찍찍!','찌이익!','찍! 찍!','찍..찌익!','찌익 찍!'][j<0?k:j];
@@ -3814,7 +3820,7 @@ drawer.style.setProperty('--accent',current[3]);
 $('fitTab').textContent=copyFit('쥐 스킨','Skins','Облики','Trang phục','찍!','Kostum');
 $('cityTab').textContent=copyFit('지하철','Trains','Метро','Tàu điện','찍찍!','Kereta');
 $('fitTab').setAttribute('aria-pressed',!fitTab);$('cityTab').setAttribute('aria-pressed',!!fitTab);
-$('fitIndex').textContent=(fitTab?metro[0]:'LINE G')+'  '+String(n+1).padStart(2,'0')+'/'+String(items.length).padStart(2,'0')+'  ·  '+copyFit('최고','BEST','Рекорд','Kỷ lục','찍','Rekor')+' '+fmt('{0}칸',skinCar);
+$('fitIndex').textContent=(fitTab?metro[0]:'LINE G')+'  '+String(n+1).padStart(2,'0')+'/'+String(items.length).padStart(2,'0')+'  ·  '+fitRequirement(current);
 $('fitName').textContent=labelFit(current);
 const use=$('fitUse');
 use.disabled=!unlocked(current);
