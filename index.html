@@ -2059,7 +2059,7 @@ if(relic===1)stepLock=0;failTime=.25;lockTime=.28;
 if(ac)hiss(ac.currentTime,.135,.144,1650);
 feedback(tr('아직이G!'),'#ffe4ba',.29);return
 }
-launch(victim,false);parries++;gain(PARRY_GAIN);tryDrop(victim);impact=.59;lockTime=.22;
+launch(victim,false,relic===1);parries++;gain(PARRY_GAIN);tryDrop(victim);impact=.59;lockTime=.22;
 if(relic===1){
 fistSide*=-1;punch=.36;
 if(ac){tone(ac.currentTime,'sawtooth',124,.51,.23,29,530);hiss(ac.currentTime,.49,.088,610)}
@@ -2074,7 +2074,8 @@ let pool=flyingPool.get(b.key);
 if(!pool){pool=[];flyingPool.set(b.key,pool)}
 if(pool.length<3)pool.push(b)
 }
-function launch(e,laser){
+function launch(e,laser,powered=false){
+const targetLane=e.l;
 if(e.king)e=e.king;
 if(e.scepter)e.scepter.cleared=true;
 if(e.cleared)return;
@@ -2093,15 +2094,44 @@ for(let leg of actor.legs)leg.shadow.visible=false;
 let lateral=seated?e.l*.95:src?src.root.position.x:e.l*STEP;
 let range=Math.max(laser?.52:.54,e.d-travel);
 pivot.position.set(lateral,seated?.68:.90,-range);
-fliers.push({key,pivot,actor,lateral,range,laser,age:0,spin:(lateral>0?-1:1),seated});
+const b={key,pivot,actor,lateral,range,laser,age:0,spin:(lateral>0?-1:1),seated};
+if(powered)b.ko={lane:targetLane,start:e.d,dist:0,hits:1};
+fliers.push(b);
 if(laser){scorched++;hitTint=.12;beamHit()}
+}
+
+function sweepPunches(dt){
+for(let i=fliers.length-1;i>=0;i--){
+const q=fliers[i].ko;
+if(!q||q.dist>=16)continue;
+const back=q.start+q.dist;
+q.dist=Math.min(16,q.dist+20*dt);
+for(const e of events){
+if(e.spent||e.cleared||e.d<=q.start||e.d<back-.28||e.d>q.start+q.dist+.28)continue;
+
+const sx=(e.type==='board'||e.type==='walk')&&e.actor?.root.visible
+&&(e.actor.owner===e||e.special!=null)?e.actor.root.position.x:e.l*STEP;
+if(Math.abs(sx-q.lane*STEP)>.28)continue;
+launch(e,false);
+q.hits++;
+feedback('KNOCKOUT!  ×'+q.hits,'#ffce46',.58);
+if(ac){const n=ac.currentTime;tone(n,'triangle',154+q.hits*18,.14,.16,55);hiss(n,.08,.065,940)}
+}
+}
 }
 function fling(dt){
 for(let i=fliers.length-1;i>=0;i--){
 const b=fliers[i],p=b.pivot; b.age+=dt;
 let t=b.age,k=clamp(t/.92);
-if(k>=1){restoreFlying(b);fliers.splice(i,1);continue}
+if(b.ko?b.ko.dist>=16:k>=1){restoreFlying(b);fliers.splice(i,1);continue}
 p.visible=!powerClock;
+if(b.ko){
+const q=b.ko,u=q.dist/16;
+p.position.set(mix(b.lateral,q.lane*STEP,ease(u*6)),.89+.34*sin(PI*u)+.12*Math.abs(sin(u*PI*3)),-Math.max(.54,q.start+q.dist-travel));
+p.rotation.set(-u*TAU*1.65,u*2.9,b.spin*.53*sin(u*TAU));
+p.scale.setScalar(1-ease((u-.89)/.11));
+pose(b.actor,t*20,.96);continue
+}
 let airtime=sin(PI*k);
 p.position.set(b.lateral+b.spin*.66*airtime,(b.seated?.68:.9)+.81*airtime,-b.range-(b.laser?8:6)*t);
 p.rotation.set(-k*TAU*.86,k*2.7,b.spin*(k*3.6+.17)*airtime);
@@ -4319,6 +4349,7 @@ poly('#f4b697',-18,-36,-12,-43,8,-43,-4,-36);fx.restore()
 function update(dt,last=true){
 if(powerClock)return;
 tick++;clock+=dt;speed=(relic===2?2:1)*runSpeed();travel+=dt*speed;
+if(fliers.length)sweepPunches(dt);
 let goal=lane*STEP,delta=goal-x;if(stepLock<=0)x+=clamp(delta,-dt*4.65,dt*4.65);bank=mix(bank,clamp(delta*3,-1,1),dt*13);
 if(Math.floor(travel/LEN)+1>car){car++;reachedLook();events=events.filter(e=>e.d>=travel-1);spawn(car);jingle();if(!stops.get(car-1))showNotice(fmt('{0}칸 진입!',car),Math.min(.84,3.2/speed))}
 noticeTime-=dt;
